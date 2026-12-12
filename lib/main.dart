@@ -19,6 +19,7 @@ void main() {
   runApp(const QuranAudiobookApp());
 }
 
+//new app
 class QuranAudiobookApp extends StatelessWidget {
   const QuranAudiobookApp({super.key});
 
