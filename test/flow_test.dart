@@ -1,0 +1,35 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:quran_audiobook/main.dart';
+
+void main() {
+  setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  testWidgets('navigate tabs, open reader and play an Ayat', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const QuranAudiobookApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Skip'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    for (final tab in ['Quran', 'Bookmarks', 'Settings', 'Home']) {
+      await tester.tap(find.text(tab).last);
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await tester.tap(find.text('Quran').last);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Al-Fatihah').first);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(Scrollable), findsWidgets);
+    await tester.tap(find.byIcon(Icons.play_circle_fill).first);
+    await tester.pump(const Duration(seconds: 3));
+    expect(tester.takeException(), isNull);
+  });
+}
