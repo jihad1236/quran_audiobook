@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:quran_audiobook/core/constants/app_backgrounds.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../goals/presentation/bloc/goals_cubit.dart';
@@ -33,6 +34,15 @@ class DailyGoalCard extends StatelessWidget {
         final id = d.id;
         return Container(
           decoration: BoxDecoration(
+            image: DecorationImage(
+              image: AppBackgrounds.playerMandala,
+              fit: BoxFit.cover,
+              alignment: Alignment.centerRight,
+              // colorFilter: ColorFilter.mode(
+              //   Colors.black.withValues(alpha: 0.28),
+              //   BlendMode.darken,
+              // ),
+            ),
             gradient: AppGradients.hero,
             borderRadius: BorderRadius.circular(24),
           ),

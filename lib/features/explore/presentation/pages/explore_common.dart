@@ -71,7 +71,7 @@ class ToolCard extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       image: DecorationImage(
-                        image: AppBackgrounds.emeraldGradient,
+                        image: AppBackgrounds.quranRehal,
                         fit: BoxFit.cover,
                         opacity: dark ? 0.14 : 0.08,
                       ),
@@ -140,9 +140,9 @@ class HeroCard extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       image: DecorationImage(
-                        image: AppBackgrounds.quranRehal,
+                        image: AppBackgrounds.playerMandala,
                         colorFilter: ColorFilter.mode(
-                          Colors.black.withValues(alpha: 0.45),
+                          Colors.black.withValues(alpha: 0.25),
                           BlendMode.darken,
                         ),
                         fit: BoxFit.cover,

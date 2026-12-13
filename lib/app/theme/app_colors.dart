@@ -72,11 +72,11 @@ class AppGradients {
     colors: [AppColors.primaryDark, AppColors.playerEnd],
   );
 
-  /// Light scaffold wash behind screens.
+  /// Light scaffold wash behind screens (subtle darker greenish tint).
   static const scaffold = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [AppColors.mintWash, AppColors.mist],
-    stops: [0.0, 0.35],
+    colors: [Color(0xFFCDEEE0), Color(0xFFE0F4EA), Color(0xFFD4EEE2)],
+    stops: [0.0, 0.5, 1.0],
   );
 }

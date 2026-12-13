@@ -45,6 +45,8 @@ dependencies:
   go_router: ^18.2.0
   dartz: ^0.10.1
   shared_preferences: ^2.5.6
+  iconsax: ^0.0.8
+
 
 dev_dependencies:
   flutter_test:

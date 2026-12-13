@@ -53,13 +53,8 @@ class _Banner extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: AppGradients.hero,
             image: DecorationImage(
-              image: AppBackgrounds.mosqueGradient,
-              fit: BoxFit.contain,
-              alignment: Alignment.centerRight,
-              colorFilter: ColorFilter.mode(
-                Colors.black.withValues(alpha: 0.2),
-                BlendMode.darken,
-              ),
+              image: AppBackgrounds.playerMandala,
+              fit: BoxFit.cover,
             ),
             borderRadius: const BorderRadius.vertical(
               bottom: Radius.circular(40),

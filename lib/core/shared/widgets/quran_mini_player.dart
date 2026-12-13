@@ -51,7 +51,7 @@ class QuranMiniPlayer extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: AppGradients.miniPlayer,
           image: DecorationImage(
-            image: AppBackgrounds.emeraldGradient,
+            image: AppBackgrounds.playerMandala,
             fit: BoxFit.cover,
             opacity: 0.85,
           ),
