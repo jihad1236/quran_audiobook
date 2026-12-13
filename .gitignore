@@ -32,12 +32,7 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
-/app/
-        build.gradle.kts
-        gradle.properties
-        gradle/
-        quran_audiobook_android.iml
-        settings.gradle.kts
+
 # Symbolication related
 app.*.symbols
 
@@ -51,5 +46,3 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
-config.bat
-node_modules
