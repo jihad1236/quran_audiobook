@@ -1,0 +1,30 @@
+/// Central list of route paths. Use these constants with `context.push/go`.
+abstract final class RouteNames {
+  static const splash = '/splash';
+  static const onboarding = '/onboarding';
+
+  // Bottom-navigation tabs (StatefulShellRoute branches, in order).
+  static const home = '/home';
+  static const quran = '/quran';
+  static const bookmarks = '/bookmarks';
+  static const explore = '/explore';
+  static const profile = '/profile';
+
+  // Pushed over the shell.
+  static const player = '/player';
+  static const search = '/search';
+  static const downloads = '/downloads';
+  static const memorization = '/memorization';
+  static const progress = '/progress';
+  static const settings = '/settings';
+  static const prayer = '/tools/prayer';
+  static const zakat = '/tools/zakat';
+  static const ramadan = '/tools/prayer/ramadan';
+  static const hadith = '/tools/hadith';
+  static const duas = '/tools/duas';
+  static const names = '/tools/names';
+
+  /// `/surah/:id` - pass the SurahEntity as `extra`.
+  static const surahPattern = '/surah/:id';
+  static String surah(int id) => '/surah/$id';
+}

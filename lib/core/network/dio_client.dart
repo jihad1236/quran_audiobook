@@ -1,136 +1,79 @@
 import 'package:dio/dio.dart';
 
-import '../config/api_config.dart';
-import 'api_endpoints.dart';
+import '../error/exceptions.dart';
 
-class ApiException implements Exception {
-  const ApiException(this.message, {this.statusCode});
-
-  final String message;
-  final int? statusCode;
-
-  @override
-  String toString() => 'ApiException($statusCode): $message';
-}
-
+/// Thin wrapper around [Dio] that maps transport errors to the app's
+/// infrastructure exceptions. Created once in DI.
 class DioClient {
-  DioClient({Dio? dio, bool useMockMode = false})
-    : _useMockMode = useMockMode,
-      _dio =
-          dio ??
-          Dio(
-            BaseOptions(
-              baseUrl: ApiEndpoints.baseUrl,
-              connectTimeout: const Duration(seconds: 15),
-              receiveTimeout: const Duration(seconds: 30),
-              headers: const {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-              },
-            ),
-          ) {
-    _dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) {
-          // Only UmmahAPI gets the key; audio CDNs (downloads) never do.
-          if (options.uri.host.endsWith(ApiConfig.host)) {
-            options.headers['X-API-Key'] = ApiConfig.apiKey;
-            options.headers['Authorization'] = 'Bearer ${ApiConfig.apiKey}';
-            options.queryParameters['apikey'] = ApiConfig.apiKey;
-          }
-          handler.next(options);
-        },
-        onError: (error, handler) {
-          handler.next(error);
-        },
-      ),
-    );
-  }
+  DioClient(this._dio);
 
   final Dio _dio;
-  final bool _useMockMode;
 
-  bool get isMockMode => _useMockMode;
   Dio get raw => _dio;
 
   Future<Response<T>> get<T>(
     String path, {
     Map<String, dynamic>? queryParameters,
     CancelToken? cancelToken,
-  }) async {
-    try {
-      return await _dio.get<T>(
-        path,
-        queryParameters: queryParameters,
-        cancelToken: cancelToken,
-      );
-    } on DioException catch (e) {
-      throw _mapError(e);
-    }
-  }
+  }) => _guard(
+    () => _dio.get<T>(
+      path,
+      queryParameters: queryParameters,
+      cancelToken: cancelToken,
+    ),
+  );
 
   Future<Response<T>> post<T>(
     String path, {
     Object? data,
     Map<String, dynamic>? queryParameters,
-  }) async {
-    try {
-      return await _dio.post<T>(
-        path,
-        data: data,
-        queryParameters: queryParameters,
-      );
-    } on DioException catch (e) {
-      throw _mapError(e);
-    }
-  }
-
-  Future<Response<T>> delete<T>(
-    String path, {
-    Map<String, dynamic>? queryParameters,
-  }) async {
-    try {
-      return await _dio.delete<T>(path, queryParameters: queryParameters);
-    } on DioException catch (e) {
-      throw _mapError(e);
-    }
-  }
+  }) => _guard(
+    () => _dio.post<T>(path, data: data, queryParameters: queryParameters),
+  );
 
   Future<void> downloadFile(
     String urlPath,
     String savePath, {
     ProgressCallback? onReceiveProgress,
     CancelToken? cancelToken,
-  }) async {
+  }) => _guard(
+    () => _dio.download(
+      urlPath,
+      savePath,
+      onReceiveProgress: onReceiveProgress,
+      cancelToken: cancelToken,
+    ),
+  );
+
+  Future<R> _guard<R>(Future<R> Function() call) async {
     try {
-      await _dio.download(
-        urlPath,
-        savePath,
-        onReceiveProgress: onReceiveProgress,
-        cancelToken: cancelToken,
-      );
+      return await call();
     } on DioException catch (e) {
-      throw _mapError(e);
+      throw _map(e);
     }
   }
 
-  ApiException _mapError(DioException error) {
+  Exception _map(DioException error) {
     final status = error.response?.statusCode;
-    final message = switch (error.type) {
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.receiveTimeout ||
-      DioExceptionType.sendTimeout =>
-        'Connection timed out. Please check your internet.',
-      DioExceptionType.connectionError =>
-        'No internet connection. Using offline data.',
-      DioExceptionType.badResponse =>
-        (error.response?.data is Map
-                ? (error.response!.data as Map)['message']?.toString()
-                : null) ??
-            'Server error (${error.response?.statusCode}).',
-      DioExceptionType.cancel => 'Request cancelled.',
-      _ => error.message ?? 'Unexpected network error.',
-    };
-    return ApiException(message, statusCode: status);
+    switch (error.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.sendTimeout:
+        return const NetworkException(
+          'Connection timed out. Please check your internet.',
+        );
+      case DioExceptionType.connectionError:
+        return const NetworkException(
+          'No internet connection. Using offline data.',
+        );
+      case DioExceptionType.badResponse:
+        final data = error.response?.data;
+        final msg = data is Map ? data['message']?.toString() : null;
+        return ServerException(msg ?? 'Server error ($status).', status);
+      case DioExceptionType.cancel:
+        return const ServerException('Request cancelled.');
+      default:
+        return ServerException(error.message ?? 'Unexpected network error.');
+    }
   }
 }

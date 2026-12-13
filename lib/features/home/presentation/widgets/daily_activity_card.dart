@@ -1,0 +1,72 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/shared/widgets/app_card.dart';
+import '../../../goals/presentation/bloc/goals_cubit.dart';
+
+class DailyActivityCard extends StatelessWidget {
+  const DailyActivityCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<GoalsCubit, GoalsState, (int, int, int)>(
+      selector: (s) => (s.ayatReadToday, s.listeningMinutesToday, s.streakDays),
+      builder: (context, v) => AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+        child: Row(
+          children: [
+            _stat(context, '${v.$1}', 'Ayat Today', Icons.menu_book_rounded),
+            _divider(),
+            _stat(context, '${v.$2}m', 'Listened', Icons.headphones_rounded),
+            _divider(),
+            _stat(
+              context,
+              '${v.$3} d',
+              'Streak',
+              Icons.local_fire_department_rounded,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _divider() => Container(
+    width: 1,
+    height: 40,
+    color: AppColors.muted.withValues(alpha: 0.25),
+  );
+
+  Widget _stat(
+    BuildContext context,
+    String value,
+    String label,
+    IconData icon,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Expanded(
+      child: Column(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.glass : AppColors.mint,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              color: isDark ? AppColors.softGold : AppColors.primary,
+              size: 18,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(value, style: AppTextStyles.headingMedium(context)),
+          Text(label, style: AppTextStyles.caption(context)),
+        ],
+      ),
+    );
+  }
+}

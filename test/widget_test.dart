@@ -1,10 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quran_audiobook/main.dart';
+import 'package:quran_audiobook/app/app.dart';
+
+import 'helpers/test_app.dart';
 
 void main() {
+  setUp(setUpTestApp);
+
   testWidgets('App boots to splash screen', (tester) async {
-    await tester.pumpWidget(const QuranAudiobookApp());
-    expect(find.text('Al-Quran AudioBook'), findsOneWidget);
+    await tester.pumpWidget(const App());
+    expect(find.text('Tilawa'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
   });
 }

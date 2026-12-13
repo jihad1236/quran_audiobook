@@ -1,0 +1,229 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/home/presentation/bloc/home_cubit.dart';
+import '../di/injection_container.dart';
+
+import '../../features/audio_player/presentation/pages/audio_player_page.dart';
+import '../../features/bookmarks/presentation/pages/bookmarks_page.dart';
+import '../../features/downloads/presentation/pages/downloads_page.dart';
+import '../../features/explore/presentation/bloc/asma_cubit.dart';
+import '../../features/explore/presentation/bloc/dua_cubit.dart';
+import '../../features/explore/presentation/bloc/hadith_cubit.dart';
+import '../../features/explore/presentation/bloc/hub/random_ayah_cubit.dart';
+import '../../features/explore/presentation/bloc/prayer/prayer_cubit.dart';
+import '../../features/explore/presentation/bloc/ramadan/ramadan_cubit.dart';
+import '../../features/explore/presentation/bloc/zakat/zakat_cubit.dart';
+import '../../features/explore/domain/entities/prayer_query.dart';
+import '../../features/explore/presentation/pages/ramadan_page.dart';
+import '../../features/explore/presentation/pages/duas_page.dart';
+import '../../features/explore/presentation/pages/explore_hub_page.dart';
+import '../../features/explore/presentation/pages/hadith_page.dart';
+import '../../features/quran/presentation/bloc/surah_lookup.dart';
+import '../../features/explore/presentation/pages/names_page.dart';
+import '../../features/explore/presentation/pages/prayer_page.dart';
+import '../../features/explore/presentation/pages/zakat_page.dart';
+import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/memorization/presentation/pages/memorization_page.dart';
+import '../../features/onboarding/presentation/pages/onboarding_page.dart';
+import '../../features/profile/presentation/pages/profile_page.dart';
+import '../../features/progress/presentation/pages/pages_progress_page.dart';
+import '../../features/quran/domain/entities/surah_entity.dart';
+import '../../features/quran/presentation/pages/quran_library_page.dart';
+import '../../features/search/presentation/bloc/search/search_bloc.dart';
+import '../../features/search/presentation/pages/search_page.dart';
+import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../features/splash/presentation/pages/splash_page.dart';
+import '../../features/surah/presentation/bloc/ayat_insights_cubit.dart';
+import '../../features/surah/presentation/bloc/surah_reader_cubit.dart';
+import '../../features/surah/presentation/pages/surah_reader_page.dart';
+import '../shell/app_shell.dart';
+import 'route_names.dart';
+
+final GlobalKey<NavigatorState> _rootKey = GlobalKey<NavigatorState>(
+  debugLabel: 'root',
+);
+
+/// Slide-up transition used for the full-screen player.
+CustomTransitionPage<void> _slideUp(GoRouterState state, Widget child) =>
+    CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 280),
+      transitionsBuilder: (context, animation, _, child) => SlideTransition(
+        position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(
+          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+        ),
+        child: child,
+      ),
+    );
+
+GoRouter createAppRouter() => GoRouter(
+  navigatorKey: _rootKey,
+  initialLocation: RouteNames.splash,
+  routes: [
+    GoRoute(path: RouteNames.splash, builder: (_, _) => const SplashPage()),
+    GoRoute(
+      path: RouteNames.onboarding,
+      builder: (_, _) => const OnboardingPage(),
+    ),
+    StatefulShellRoute.indexedStack(
+      builder: (_, _, shell) => AppShell(navigationShell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: RouteNames.home,
+              builder: (_, _) => BlocProvider(
+                create: (_) => sl<HomeCubit>(),
+                child: const HomePage(),
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: RouteNames.quran,
+              builder: (_, _) => const QuranLibraryPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: RouteNames.bookmarks,
+              builder: (_, _) => const BookmarksPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: RouteNames.explore,
+              builder: (_, _) => BlocProvider(
+                create: (_) => sl<RandomAyahCubit>(),
+                child: const ExploreHubPage(),
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: RouteNames.profile,
+              builder: (_, _) => const ProfilePage(),
+            ),
+          ],
+        ),
+      ],
+    ),
+    GoRoute(
+      path: RouteNames.surahPattern,
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) {
+        // `extra` is lost on web refresh / deep links: resolve by id instead.
+        final surah =
+            state.extra as SurahEntity? ??
+            context.surahById(int.parse(state.pathParameters['id']!))!;
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => sl<SurahReaderCubit>()),
+            BlocProvider(create: (_) => sl<AyatInsightsCubit>()),
+          ],
+          child: SurahReaderPage(surah: surah),
+        );
+      },
+    ),
+    GoRoute(
+      path: RouteNames.player,
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (_, state) => _slideUp(state, const AudioPlayerPage()),
+    ),
+    GoRoute(
+      path: RouteNames.search,
+      parentNavigatorKey: _rootKey,
+      builder: (_, _) => BlocProvider(
+        create: (_) => sl<SearchBloc>(),
+        child: const SearchPage(),
+      ),
+    ),
+    GoRoute(
+      path: RouteNames.downloads,
+      parentNavigatorKey: _rootKey,
+      builder: (_, _) => const DownloadsPage(),
+    ),
+    GoRoute(
+      path: RouteNames.memorization,
+      parentNavigatorKey: _rootKey,
+      builder: (_, _) => const MemorizationPage(),
+    ),
+    GoRoute(
+      path: RouteNames.progress,
+      parentNavigatorKey: _rootKey,
+      builder: (_, _) => const PagesProgressPage(),
+    ),
+    GoRoute(
+      path: RouteNames.settings,
+      parentNavigatorKey: _rootKey,
+      builder: (_, _) => const SettingsPage(),
+    ),
+    GoRoute(
+      path: RouteNames.prayer,
+      parentNavigatorKey: _rootKey,
+      builder: (_, _) => BlocProvider(
+        create: (_) => sl<PrayerCubit>(),
+        child: const PrayerPage(),
+      ),
+    ),
+    GoRoute(
+      path: RouteNames.ramadan,
+      parentNavigatorKey: _rootKey,
+      builder: (_, state) => BlocProvider(
+        create: (_) => sl<RamadanCubit>(),
+        child: RamadanPage(
+          query: state.extra is PrayerQuery
+              ? state.extra! as PrayerQuery
+              : PrayerQuery.initial,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: RouteNames.zakat,
+      parentNavigatorKey: _rootKey,
+      builder: (_, _) => BlocProvider(
+        create: (_) => sl<ZakatCubit>(),
+        child: const ZakatPage(),
+      ),
+    ),
+    GoRoute(
+      path: RouteNames.hadith,
+      parentNavigatorKey: _rootKey,
+      builder: (_, _) => BlocProvider(
+        create: (_) => sl<HadithCubit>(),
+        child: const HadithPage(),
+      ),
+    ),
+    GoRoute(
+      path: RouteNames.duas,
+      parentNavigatorKey: _rootKey,
+      builder: (_, _) =>
+          BlocProvider(create: (_) => sl<DuaCubit>(), child: const DuasPage()),
+    ),
+    GoRoute(
+      path: RouteNames.names,
+      parentNavigatorKey: _rootKey,
+      builder: (_, _) => BlocProvider(
+        create: (_) => sl<AsmaCubit>(),
+        child: const NamesPage(),
+      ),
+    ),
+  ],
+);
+
+/// Tab switching from inside any page of the shell.
+extension AppTabNavigation on BuildContext {
+  void goToTab(int index) =>
+      StatefulNavigationShell.of(this).goBranch(index, initialLocation: false);
+}

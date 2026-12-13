@@ -1,8 +1,7 @@
-/// UmmahAPI (https://ummahapi.com/api/docs) — no key required.
+/// UmmahAPI endpoint paths (https://ummahapi.com/api/docs). The base URL lives
+/// in `AppConfig`.
 class ApiEndpoints {
   ApiEndpoints._();
-
-  static const String baseUrl = 'https://ummahapi.com/api';
 
   // Quran
   static const String surahs = '/quran/surahs';
@@ -10,8 +9,6 @@ class ApiEndpoints {
   static String ayah(int s, int a) => '/quran/surah/$s/ayah/$a';
   static const String randomAyah = '/quran/random';
   static const String search = '/quran/search';
-  static String juz(int n) => '/quran/juz/$n';
-  static String page(int n) => '/quran/page/$n';
   static const String reciters = '/quran/reciters';
   static String surahAudio(int s) => '/quran/audio/$s';
   static String ayahAudio(int s, int a) => '/quran/audio/$s/$a';
