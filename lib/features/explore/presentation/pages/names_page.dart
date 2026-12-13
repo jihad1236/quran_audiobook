@@ -93,8 +93,34 @@ class _ModeChips extends StatelessWidget {
 /// 3 columns on phones (unchanged), more on wide windows.
 int _columnsFor(double width) => width < 600 ? 3 : (width < 900 ? 4 : 5);
 
-class _NamesBody extends StatelessWidget {
+class _NamesBody extends StatefulWidget {
   const _NamesBody();
+
+  @override
+  State<_NamesBody> createState() => _NamesBodyState();
+}
+
+class _NamesBodyState extends State<_NamesBody> {
+  final ValueNotifier<AsmaName?> _selected = ValueNotifier<AsmaName?>(null);
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _selected.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _selectName(AsmaName name) {
+    _selected.value = name;
+    if (_scroll.hasClients && _scroll.offset > 0) {
+      _scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +142,7 @@ class _NamesBody extends StatelessWidget {
           case ContentStatus.success:
             final names = state.names;
             return CustomScrollView(
+              controller: _scroll,
               slivers: [
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
@@ -123,7 +150,16 @@ class _NamesBody extends StatelessWidget {
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 760),
-                        child: _FeaturedName(names.first),
+                        child: ValueListenableBuilder<AsmaName?>(
+                          valueListenable: _selected,
+                          builder: (_, picked, _) {
+                            final active = (picked != null &&
+                                    names.any((n) => n.number == picked.number))
+                                ? picked
+                                : names.first;
+                            return _FeaturedName(active);
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -133,17 +169,34 @@ class _NamesBody extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
                   sliver: SliverGrid.builder(
                     addRepaintBoundaries: false,
-                    itemCount: names.length - 1,
+                    itemCount: names.length,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
                       childAspectRatio: 0.78,
                     ),
-                    itemBuilder: (context, i) => RepaintBoundary(
-                      key: ValueKey(names[i + 1].number),
-                      child: _NameTile(names[i + 1]),
-                    ),
+                    itemBuilder: (context, i) {
+                      final item = names[i];
+                      return RepaintBoundary(
+                        key: ValueKey(item.number),
+                        child: ValueListenableBuilder<AsmaName?>(
+                          valueListenable: _selected,
+                          builder: (_, picked, _) {
+                            final activeNumber =
+                                (picked != null &&
+                                    names.any((n) => n.number == picked.number))
+                                ? picked.number
+                                : names.first.number;
+                            return _NameTile(
+                              item,
+                              selected: item.number == activeNumber,
+                              onTap: () => _selectName(item),
+                            );
+                          },
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],
@@ -224,8 +277,10 @@ class _FeaturedName extends StatelessWidget {
 }
 
 class _NameTile extends StatelessWidget {
-  const _NameTile(this.n);
+  const _NameTile(this.n, {required this.selected, required this.onTap});
   final AsmaName n;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -233,6 +288,8 @@ class _NameTile extends StatelessWidget {
       margin: EdgeInsets.zero,
       radius: 20,
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+      highlight: selected,
+      onTap: onTap,
       child: Column(
         children: [
           Align(

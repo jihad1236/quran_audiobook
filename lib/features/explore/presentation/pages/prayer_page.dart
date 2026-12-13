@@ -180,6 +180,27 @@ class _PrayerContentState extends State<_PrayerContent> {
 String _countdownLabel(Duration d) =>
     d.inSeconds <= 0 ? 'now' : 'in ${PrayerTimes.formatCountdown(d)}';
 
+final _timePattern = RegExp(
+  r'(\d{1,2}):(\d{2})(?:\s*(AM|PM))?',
+  caseSensitive: false,
+);
+
+/// Converts 24-hour (or 12-hour) strings like `18:45` or `05:12` to `6:45 PM`.
+String _format12Hour(String raw) {
+  final m = _timePattern.firstMatch(raw.trim());
+  if (m == null) return raw;
+  final hour = int.parse(m.group(1)!);
+  final minute = m.group(2)!;
+  final existingPeriod = m.group(3)?.toUpperCase();
+  if (existingPeriod != null) {
+    final displayHour = hour == 0 ? 12 : (hour > 12 ? hour - 12 : hour);
+    return '$displayHour:$minute $existingPeriod';
+  }
+  final period = hour >= 12 ? 'PM' : 'AM';
+  final displayHour = hour % 12 == 0 ? 12 : hour % 12;
+  return '$displayHour:$minute $period';
+}
+
 class _Selectors extends StatelessWidget {
   const _Selectors({required this.query});
   final PrayerQuery query;
@@ -254,7 +275,7 @@ class _NextPrayerHero extends StatelessWidget {
                   valueListenable: remaining,
                   builder: (_, left, _) => Text(
                     '${_countdownLabel(left)}'
-                    '${nextTime != null ? ' · $nextTime' : ''}',
+                    '${nextTime != null ? ' · ${_format12Hour(nextTime)}' : ''}',
                     style: const TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ),
@@ -382,7 +403,10 @@ class _PrayerRow extends StatelessWidget {
               ],
             ),
           ),
-          Text(time, style: AppTextStyles.headingMedium(context)),
+          Text(
+            _format12Hour(time),
+            style: AppTextStyles.headingMedium(context),
+          ),
         ],
       ),
     );

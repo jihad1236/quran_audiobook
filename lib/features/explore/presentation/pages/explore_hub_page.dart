@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:quran_audiobook/core/constants/app_backgrounds.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -188,7 +189,10 @@ class _ToolTile extends StatelessWidget {
     final isDark = isDarkCtx(context);
     return Container(
       decoration: BoxDecoration(
-        gradient: AppGradients.miniPlayer,
+        image: DecorationImage(
+          image: AssetImage(AppBackgrounds.playerMandalaPath),
+          fit: BoxFit.cover,
+        ),
         borderRadius: _radius,
         border: Border.all(
           color: AppColors.softGold.withValues(alpha: isDark ? 0.25 : 0.30),

@@ -66,18 +66,7 @@ class ToolCard extends StatelessWidget {
           children: [
             Positioned.fill(
               child: RepaintBoundary(
-                child: ImageFiltered(
-                  imageFilter: _blurFilter,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      image: DecorationImage(
-                        image: AppBackgrounds.quranRehal,
-                        fit: BoxFit.cover,
-                        opacity: dark ? 0.14 : 0.08,
-                      ),
-                    ),
-                  ),
-                ),
+                child: ImageFiltered(imageFilter: _blurFilter),
               ),
             ),
             Material(
