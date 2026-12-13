@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../constants/app_backgrounds.dart';
 
 /// Floating green player bar docked above the bottom navigation.
 class QuranMiniPlayer extends StatelessWidget {
@@ -49,6 +50,11 @@ class QuranMiniPlayer extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: AppGradients.miniPlayer,
+          image: DecorationImage(
+            image: AppBackgrounds.playerMandala,
+            fit: BoxFit.cover,
+            opacity: 0.85,
+          ),
           borderRadius: _radius,
           boxShadow: _shadow,
         ),

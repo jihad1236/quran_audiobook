@@ -8,7 +8,7 @@ void main() {
 
   testWidgets('App boots to splash screen', (tester) async {
     await tester.pumpWidget(const App());
-    expect(find.text('Tilawa'), findsOneWidget);
+    expect(find.text('Quran Audiobook'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
   });
 }

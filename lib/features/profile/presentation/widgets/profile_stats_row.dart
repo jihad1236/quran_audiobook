@@ -20,15 +20,10 @@ class ProfileStatsRow extends StatelessWidget {
             Icons.local_fire_department_rounded,
             '${v.$1}',
             'Day streak',
-            AppColors.gold,
-          ),
-          const SizedBox(width: 12),
-          _Stat(
-            Icons.menu_book_rounded,
-            '${v.$2}',
-            'Surahs',
             AppColors.primary,
           ),
+          const SizedBox(width: 12),
+          _Stat(Icons.menu_book, '${v.$2}', 'Surahs', AppColors.primary),
           const SizedBox(width: 12),
           _Stat(
             Icons.headphones_rounded,

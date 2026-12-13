@@ -1,4 +1,8 @@
 import 'package:get_it/get_it.dart';
 
-/// Splash feature dependencies (data sources, repository, use cases, blocs).
-void registerSplashModule(GetIt sl) {}
+import '../../../features/splash/presentation/bloc/splash_cubit.dart';
+
+/// Splash feature dependencies.
+void registerSplashModule(GetIt sl) {
+  sl.registerFactory<SplashCubit>(SplashCubit.new);
+}

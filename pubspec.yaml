@@ -37,7 +37,7 @@ dependencies:
   flutter_bloc: ^9.1.2
   equatable: ^3.0.0
   dio: ^5.11.1
-  flutter_svg: ^2.6.0
+  flutter_svg: ^2.5.1
   google_fonts: ^9.0.0
   audioplayers: ^6.8.1
   path_provider: ^2.1.6
@@ -45,6 +45,8 @@ dependencies:
   go_router: ^18.2.0
   dartz: ^0.10.1
   shared_preferences: ^2.5.6
+  iconsax: ^0.0.8
+
 
 dev_dependencies:
   flutter_test:
@@ -58,6 +60,25 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   bloc_test: ^10.0.1
   mocktail: ^1.0.5
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: false
+  image_path: "assets/logo/app_logo.png"
+  adaptive_icon_background: "#042419"
+  adaptive_icon_foreground: "assets/logo/app_logo.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/logo/app_logo.png"
+    background_color: "#03241A"
+    theme_color: "#095238"
+  windows:
+    generate: false
+  macos:
+    generate: true
+    image_path: "assets/logo/app_logo.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -72,6 +93,8 @@ flutter:
 
   assets:
     - assets/vectors/
+    - assets/backgrouds/
+    - assets/logo/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

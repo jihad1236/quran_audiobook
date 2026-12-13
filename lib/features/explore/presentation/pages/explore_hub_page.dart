@@ -70,7 +70,7 @@ class ExploreHubPage extends StatelessWidget {
     final canPop = canGoBack(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Container(
+      body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: dark ? AppGradients.night : AppGradients.scaffold,
         ),
@@ -105,7 +105,7 @@ class ExploreHubPage extends StatelessWidget {
                             child: const _HubHeader(),
                           ),
                           const _RandomAyahCard(),
-                          sectionTitle(context, 'Tools'),
+                          sectionTitle(context, 'Islamic Tools'),
                         ],
                       ),
                     ),
@@ -113,14 +113,16 @@ class ExploreHubPage extends StatelessWidget {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
                     sliver: SliverGrid.builder(
+                      addRepaintBoundaries: false,
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: columnsFor(constraints.maxWidth),
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: 1.05,
+                        mainAxisSpacing: 14,
+                        crossAxisSpacing: 14,
+                        childAspectRatio: 1.02,
                       ),
                       itemCount: _tools.length,
-                      itemBuilder: (_, i) => _ToolTile(tool: _tools[i]),
+                      itemBuilder: (_, i) =>
+                          RepaintBoundary(child: _ToolTile(tool: _tools[i])),
                     ),
                   ),
                 ],
@@ -142,11 +144,19 @@ class _HubHeader extends StatelessWidget {
     children: [
       Text(
         'Explore',
-        style: AppTextStyles.headingLarge(context)
-            .copyWith(fontSize: 32, fontWeight: FontWeight.w800),
+        style: AppTextStyles.headingLarge(context).copyWith(
+          fontSize: 32,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.6,
+        ),
       ),
       const SizedBox(height: 4),
-      Text('Islamic tools for your day', style: AppTextStyles.body(context)),
+      Text(
+        'Islamic tools & daily spiritual essentials',
+        style: AppTextStyles.body(context).copyWith(
+          color: isDarkCtx(context) ? Colors.white70 : AppColors.slate,
+        ),
+      ),
     ],
   );
 }
@@ -155,31 +165,103 @@ class _ToolTile extends StatelessWidget {
   const _ToolTile({required this.tool});
   final _Tool tool;
 
+  static final _radius = BorderRadius.circular(24);
+  static final _shadow = [
+    BoxShadow(
+      color: AppColors.primaryDark.withValues(alpha: 0.18),
+      blurRadius: 16,
+      offset: const Offset(0, 6),
+    ),
+  ];
+  static const _iconBg = BoxDecoration(
+    shape: BoxShape.circle,
+    color: Color(0x2EFFFFFF),
+    border: Border.fromBorderSide(BorderSide(color: Color(0x45E8CF98))),
+  );
+  static const _arrowBg = BoxDecoration(
+    shape: BoxShape.circle,
+    color: Color(0x24FFFFFF),
+  );
+
   @override
   Widget build(BuildContext context) {
-    return ToolCard(
-      margin: EdgeInsets.zero,
-      padding: const EdgeInsets.all(16),
-      onTap: () => context.push(tool.route),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          GradientIcon(tool.icon, size: 44),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(tool.title, style: AppTextStyles.headingSmall(context)),
-              const SizedBox(height: 2),
-              Text(
-                tool.subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.caption(context),
-              ),
-            ],
+    final isDark = isDarkCtx(context);
+    return Container(
+      decoration: BoxDecoration(
+        gradient: AppGradients.miniPlayer,
+        borderRadius: _radius,
+        border: Border.all(
+          color: AppColors.softGold.withValues(alpha: isDark ? 0.25 : 0.30),
+        ),
+        boxShadow: isDark ? null : _shadow,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: _radius,
+          onTap: () => context.push(tool.route),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: _iconBg,
+                      child: Icon(
+                        tool.icon,
+                        size: 21,
+                        color: AppColors.softGold,
+                      ),
+                    ),
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: _arrowBg,
+                      child: const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 13,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tool.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      tool.subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        height: 1.3,
+                        color: Color(0xD4E3F7ED),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -208,14 +290,14 @@ class _RandomAyahCardState extends State<_RandomAyahCard> {
           children: [
             Row(
               children: [
-                Expanded(
+                const Expanded(
                   child: Text(
                     'AYAH OF THE MOMENT',
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.75),
-                      fontSize: 12,
-                      letterSpacing: 1.4,
-                      fontWeight: FontWeight.w600,
+                      color: AppColors.softGold,
+                      fontSize: 11.5,
+                      letterSpacing: 1.6,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -225,20 +307,23 @@ class _RandomAyahCardState extends State<_RandomAyahCard> {
                   child: Container(
                     width: 36,
                     height: 36,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: AppColors.glass,
+                      border: Border.all(
+                        color: AppColors.softGold.withValues(alpha: 0.35),
+                      ),
                     ),
                     child: const Icon(
                       Icons.refresh_rounded,
                       color: Colors.white,
-                      size: 20,
+                      size: 19,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             SizedBox(
               height: 200,
               child: BlocBuilder<RandomAyahCubit, RandomAyahState>(
@@ -281,16 +366,18 @@ class _AyahBody extends StatelessWidget {
               size: 24,
             ).copyWith(color: AppColors.softGold),
           ),
+          const SizedBox(height: 6),
           Text(
             a.translation,
             style: AppTextStyles.body(context).copyWith(color: Colors.white),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             '${a.surahName} • ${a.verseKey}',
             style: const TextStyle(
               color: AppColors.softGold,
               fontWeight: FontWeight.w700,
+              fontSize: 13,
             ),
           ),
         ],

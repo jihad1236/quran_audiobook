@@ -235,14 +235,7 @@ class _ReadingSettingsBody extends StatelessWidget {
               s.showTransliteration,
               cubit.toggleTransliteration,
             ),
-            const SizedBox(height: 10),
-            _toggle(
-              context,
-              'Dark reading mode',
-              'Easier on the eyes at night',
-              s.themeMode == ThemeMode.dark,
-              cubit.toggleTheme,
-            ),
+
             const SizedBox(height: 20),
             GestureDetector(
               onTap: () => Navigator.of(context).pop(),

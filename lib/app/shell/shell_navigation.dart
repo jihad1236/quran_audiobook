@@ -197,7 +197,14 @@ class _Brand extends StatelessWidget {
       children: [
         mark,
         const SizedBox(width: 12),
-        Text('Tilawa', style: AppTextStyles.headingMedium(context)),
+        Expanded(
+          child: Text(
+            'Quran Audiobook',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.headingMedium(context),
+          ),
+        ),
       ],
     );
   }

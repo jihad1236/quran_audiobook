@@ -67,6 +67,7 @@ class QuranAyatCard extends StatelessWidget {
           color: isPlaying
               ? (isDark ? _playingDark : AppColors.mintSoft)
               : Theme.of(context).colorScheme.surface,
+
           borderRadius: _radius,
           border: Border.all(color: borderColor, width: isPlaying ? 1.6 : 1),
           boxShadow: isDark ? null : _shadow,

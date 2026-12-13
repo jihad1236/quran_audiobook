@@ -76,7 +76,7 @@ class HomeGreetingHeader extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Tilawa',
+                    'Quran Audiobook',
                     style: AppTextStyles.headingMedium(context)
                         .copyWith(fontWeight: FontWeight.w800),
                   ),

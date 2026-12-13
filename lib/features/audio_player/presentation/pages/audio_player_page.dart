@@ -17,6 +17,20 @@ import '../widgets/player_sheets.dart';
 /// Max width of the player column on wide windows (phones are unaffected).
 const double _playerMaxWidth = 560;
 
+/// Deep, rich obsidian-to-emerald gradient for the full-screen player.
+const _playerBg = BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF093525), Color(0xFF041C14), Color(0xFF020D09)],
+    stops: [0.0, 0.52, 1.0],
+  ),
+);
+
+const _glassFill = Color(0x16FFFFFF);
+const _glassBorder = Color(0x24FFFFFF);
+const _goldBorder = Color(0x40E8D28A);
+
 /// Opens the full-screen player (the shell has no audio tab any more).
 void openAudioPlayer(BuildContext context) => context.push(RouteNames.player);
 
@@ -26,9 +40,9 @@ class AudioPlayerPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.night,
+      backgroundColor: const Color(0xFF020D09),
       body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: AppGradients.night),
+        decoration: _playerBg,
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -282,6 +296,17 @@ class _Controls extends StatelessWidget {
 class _PlayPauseButton extends StatelessWidget {
   const _PlayPauseButton();
 
+  static const _halo = BoxDecoration(
+    shape: BoxShape.circle,
+    boxShadow: [
+      BoxShadow(
+        color: Color(0x451FA86B),
+        blurRadius: 28,
+        spreadRadius: 2,
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     return BlocSelector<
@@ -290,30 +315,37 @@ class _PlayPauseButton extends StatelessWidget {
       ({bool loading, bool playing})
     >(
       selector: (s) => (loading: s.isLoading, playing: s.isPlaying),
-      builder: (context, v) => Material(
-        color: Colors.white,
-        shape: const CircleBorder(),
-        elevation: 6,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: () =>
-              context.read<AudioPlayerBloc>().add(const TogglePlayPauseEvent()),
-          child: SizedBox(
-            width: 76,
-            height: 76,
-            child: v.loading
-                ? const Padding(
-                    padding: EdgeInsets.all(26),
-                    child: CircularProgressIndicator(
-                      strokeWidth: 3,
-                      color: AppColors.primary,
+      builder: (context, v) => DecoratedBox(
+        decoration: _halo,
+        child: Material(
+          color: Colors.white,
+          shape: const CircleBorder(
+            side: BorderSide(color: _goldBorder, width: 1.5),
+          ),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => context
+                .read<AudioPlayerBloc>()
+                .add(const TogglePlayPauseEvent()),
+            child: SizedBox(
+              width: 76,
+              height: 76,
+              child: v.loading
+                  ? const Padding(
+                      padding: EdgeInsets.all(26),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 3,
+                        color: AppColors.primary,
+                      ),
+                    )
+                  : Icon(
+                      v.playing
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
+                      color: const Color(0xFF041C14),
+                      size: 42,
                     ),
-                  )
-                : Icon(
-                    v.playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                    color: AppColors.primaryDark,
-                    size: 42,
-                  ),
+            ),
           ),
         ),
       ),
@@ -490,8 +522,8 @@ class _GlassCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.glass,
-    shape: const CircleBorder(),
+    color: _glassFill,
+    shape: const CircleBorder(side: BorderSide(color: _glassBorder)),
     child: InkWell(
       customBorder: const CircleBorder(),
       onTap: onTap,
@@ -546,33 +578,44 @@ class _Tile extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
+  static final _radius = BorderRadius.circular(18);
+  static final _shape = RoundedRectangleBorder(
+    borderRadius: _radius,
+    side: const BorderSide(color: _glassBorder),
+  );
+
   @override
   Widget build(BuildContext context) => Expanded(
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Material(
-        color: AppColors.glass,
-        borderRadius: BorderRadius.circular(18),
+        color: _glassFill,
+        shape: _shape,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: _radius,
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                top,
-                const SizedBox(height: 6),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.75),
+          child: SizedBox(
+            height: 72,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(height: 24, child: Center(child: top)),
+                  const SizedBox(height: 6),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xB8FFFFFF),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -591,14 +634,20 @@ class _ModePill extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  static final _radius = BorderRadius.circular(30);
+  static final _unselectedShape = RoundedRectangleBorder(
+    borderRadius: _radius,
+    side: const BorderSide(color: _glassBorder),
+  );
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(right: 8),
     child: Material(
-      color: selected ? Colors.white : AppColors.glass,
-      borderRadius: BorderRadius.circular(30),
+      color: selected ? AppColors.softGold : _glassFill,
+      shape: selected ? const StadiumBorder() : _unselectedShape,
       child: InkWell(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: _radius,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -606,9 +655,9 @@ class _ModePill extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: selected ? AppColors.primaryDark : Colors.white,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: selected ? const Color(0xFF041C14) : Colors.white,
               ),
             ),
           ),

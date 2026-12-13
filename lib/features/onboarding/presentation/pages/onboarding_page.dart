@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../core/constants/app_backgrounds.dart';
 import '../../../../core/constants/app_vectors.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
@@ -85,38 +85,27 @@ class _OnboardingScreenState extends State<OnboardingPage> {
                   padding: const EdgeInsets.fromLTRB(24, 16, 12, 0),
                   child: Row(
                     children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(
-                          gradient: AppGradients.brand,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.25),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: SvgPicture.asset(
-                          AppVectors.logo,
-                          colorFilter: const ColorFilter.mode(
-                            Colors.white,
-                            BlendMode.srcIn,
-                          ),
+                      SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Image(
+                          image: AppBackgrounds.appLogo,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Text(
-                        'Tilawa',
-                        style: AppTextStyles.headingSmall(context).copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : AppColors.primaryDark,
+                      Expanded(
+                        child: Text(
+                          'Quran Audiobook',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.headingSmall(context).copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? Colors.white : AppColors.primaryDark,
+                          ),
                         ),
                       ),
-                      const Spacer(),
                       TextButton(
                         onPressed: _finish,
                         child: Text(

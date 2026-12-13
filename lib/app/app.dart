@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -63,16 +64,37 @@ class _AppState extends State<App> {
         BlocProvider.value(value: sl<GoalsCubit>()),
         BlocProvider(create: (_) => sl<SearchBloc>()),
       ],
-      child: BlocSelector<SettingsCubit, SettingsState, ThemeMode>(
-        selector: (s) => s.themeMode,
-        builder: (context, mode) => MaterialApp.router(
-          title: 'Tilawa',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
-          darkTheme: AppTheme.dark(),
-          themeMode: mode,
-          scrollBehavior: const AppScrollBehavior(),
-          routerConfig: _router,
+      child: BlocListener<AudioPlayerBloc, AudioPlayerState>(
+        // Whenever the user listens to any Surah/Ayat, automatically download
+        // the full Surah in the background into local storage and show it in
+        // the Downloads tab.
+        listenWhen: (p, c) =>
+            !kIsWeb &&
+            c.isPlaying &&
+            c.currentSurah != null &&
+            c.selectedReciter != null &&
+            (!p.isPlaying ||
+                p.currentSurah?.id != c.currentSurah?.id ||
+                p.selectedReciter?.id != c.selectedReciter?.id),
+        listener: (context, state) {
+          final surah = state.currentSurah!;
+          final reciter = state.selectedReciter!;
+          final downloads = context.read<DownloadsBloc>();
+          if (downloads.state.find(surah.id, reciter.id) == null) {
+            downloads.add(StartDownloadEvent(surah, reciter));
+          }
+        },
+        child: BlocSelector<SettingsCubit, SettingsState, ThemeMode>(
+          selector: (s) => s.themeMode,
+          builder: (context, mode) => MaterialApp.router(
+            title: 'Quran Audiobook',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: mode,
+            scrollBehavior: const AppScrollBehavior(),
+            routerConfig: _router,
+          ),
         ),
       ),
     );

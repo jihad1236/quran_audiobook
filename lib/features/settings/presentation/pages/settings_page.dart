@@ -32,8 +32,7 @@ class SettingsPage extends StatelessWidget {
                 _Header(),
                 SizedBox(height: 22),
                 _AccountCard(),
-                _Label('APPEARANCE'),
-                _AppearanceSection(),
+
                 _Label('READING'),
                 _ReadingSection(),
                 _Label('AUDIO & DOWNLOADS'),
@@ -81,23 +80,7 @@ class _Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: Text('Tilawa · v1.0.0', style: AppTextStyles.caption(context)),
-  );
-}
-
-class _AppearanceSection extends StatelessWidget {
-  const _AppearanceSection();
-
-  @override
-  Widget build(BuildContext context) => _Panel(
-    padding: const EdgeInsets.all(20),
-    child: BlocSelector<SettingsCubit, SettingsState, bool>(
-      selector: (s) => s.themeMode == ThemeMode.dark,
-      builder: (context, dark) => _ThemeSegment(
-        dark: dark,
-        onChanged: context.read<SettingsCubit>().toggleTheme,
-      ),
-    ),
+    child: Text('Quran Audiobook · v1.0.0', style: AppTextStyles.caption(context)),
   );
 }
 
@@ -203,11 +186,11 @@ class _AboutSection extends StatelessWidget {
     child: Column(
       children: [
         _Row(
-          'About Tilawa',
+          'About Quran Audiobook',
           value: 'v1.0.0',
           onTap: () => showAboutDialog(
             context: context,
-            applicationName: 'Tilawa',
+            applicationName: 'Quran Audiobook',
             applicationVersion: '1.0.0',
           ),
         ),
@@ -445,63 +428,6 @@ class _Row extends StatelessWidget {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ThemeSegment extends StatelessWidget {
-  const _ThemeSegment({required this.dark, required this.onChanged});
-  final bool dark;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    Widget seg(String label, bool selected, bool toDark) => Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => onChanged(toDark),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected
-                ? (isDark ? AppColors.primary : Colors.white)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: selected && !isDark
-                ? [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.12),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: selected
-                  ? (isDark ? Colors.white : AppColors.darkText)
-                  : AppColors.primary,
-            ),
-          ),
-        ),
-      ),
-    );
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.glass : AppColors.mint,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [seg('Light', !dark, false), seg('Dark', dark, true)],
       ),
     );
   }
