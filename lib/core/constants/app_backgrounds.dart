@@ -22,6 +22,7 @@ class AppBackgrounds {
       '$_dir/Emerald Quran on Wooden Rehal.png';
   static const String playerMandalaPath =
       '$_dir/d852880b-a56d-4312-b121-32f77ac5286c.jpg';
+  static const String appLogoPath = 'assets/logo/app_logo.png';
 
   /// Resized providers shared across cards (decoded once, cached by Flutter).
   static final ImageProvider emeraldGradient = ResizeImage(
@@ -47,5 +48,9 @@ class AppBackgrounds {
   static final ImageProvider playerMandala = ResizeImage(
     const AssetImage(playerMandalaPath),
     width: 720,
+  );
+  static final ImageProvider appLogo = ResizeImage(
+    const AssetImage(appLogoPath),
+    width: 512,
   );
 }

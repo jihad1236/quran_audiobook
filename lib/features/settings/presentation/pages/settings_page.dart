@@ -80,7 +80,7 @@ class _Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: Text('Tilawa · v1.0.0', style: AppTextStyles.caption(context)),
+    child: Text('Quran Audiobook · v1.0.0', style: AppTextStyles.caption(context)),
   );
 }
 
@@ -186,11 +186,11 @@ class _AboutSection extends StatelessWidget {
     child: Column(
       children: [
         _Row(
-          'About Tilawa',
+          'About Quran Audiobook',
           value: 'v1.0.0',
           onTap: () => showAboutDialog(
             context: context,
-            applicationName: 'Tilawa',
+            applicationName: 'Quran Audiobook',
             applicationVersion: '1.0.0',
           ),
         ),

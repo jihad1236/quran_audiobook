@@ -115,7 +115,7 @@ Future<void> showAyatActionsSheet(
                     text:
                         '${ayat.arabicText}\n\n${ayat.englishTranslation}\n'
                         '— ${surah.nameEnglish} ${surah.id}:${ayat.ayatNumber}\n'
-                        'Shared via Tilawa',
+                        'Shared via Quran Audiobook',
                   ),
                 );
                 toast(ctx, 'Share text copied (share sheet needs share_plus)');

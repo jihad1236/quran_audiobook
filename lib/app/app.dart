@@ -87,7 +87,7 @@ class _AppState extends State<App> {
         child: BlocSelector<SettingsCubit, SettingsState, ThemeMode>(
           selector: (s) => s.themeMode,
           builder: (context, mode) => MaterialApp.router(
-            title: 'Tilawa',
+            title: 'Quran Audiobook',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
