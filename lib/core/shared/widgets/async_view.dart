@@ -28,38 +28,41 @@ class AsyncView<T> extends StatefulWidget {
 }
 
 class _AsyncViewState<T> extends State<AsyncView<T>> {
-  late Future<T> _future;
-
-  @override
-  void initState() {
-    super.initState();
-    _future = widget.load();
-  }
+  late final ValueNotifier<Future<T>> _future = ValueNotifier<Future<T>>(
+    widget.load(),
+  );
 
   @override
   void didUpdateWidget(AsyncView<T> old) {
     super.didUpdateWidget(old);
-    if (old.loadKey != widget.loadKey) _future = widget.load();
+    if (old.loadKey != widget.loadKey) _future.value = widget.load();
+  }
+
+  @override
+  void dispose() {
+    _future.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<T>(
-      future: _future,
-      builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) {
-          return const AppLoadingView();
-        }
-        if (snap.hasError) {
-          return AppErrorView(
-            message: errorMessage(snap.error),
-            onRetry: () => setState(() {
-              _future = widget.load();
-            }),
-          );
-        }
-        return widget.builder(context, snap.data as T);
-      },
+    return ValueListenableBuilder<Future<T>>(
+      valueListenable: _future,
+      builder: (context, future, _) => FutureBuilder<T>(
+        future: future,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return const AppLoadingView();
+          }
+          if (snap.hasError) {
+            return AppErrorView(
+              message: errorMessage(snap.error),
+              onRetry: () => _future.value = widget.load(),
+            );
+          }
+          return widget.builder(context, snap.data as T);
+        },
+      ),
     );
   }
 }
