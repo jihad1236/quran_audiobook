@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../core/constants/app_backgrounds.dart';
 import '../../../../core/constants/app_vectors.dart';
 import '../../../../core/shared/widgets/responsive_center.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -44,7 +45,17 @@ class _SplashScreenState extends State<SplashPage> {
     final captionStyle = AppTextStyles.caption(context);
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(gradient: AppGradients.night),
+        decoration: BoxDecoration(
+          gradient: AppGradients.night,
+          image: DecorationImage(
+            image: AppBackgrounds.quranMosquePortrait,
+            fit: BoxFit.cover,
+            colorFilter: ColorFilter.mode(
+              Colors.black.withValues(alpha: 0.22),
+              BlendMode.darken,
+            ),
+          ),
+        ),
         child: SafeArea(
           child: ResponsiveCenter(
             maxWidth: _contentMaxWidth,

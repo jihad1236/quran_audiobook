@@ -1,8 +1,11 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/constants/app_backgrounds.dart';
 
 /// Whether the router has a page to go back to (false outside a router).
 bool canGoBack(BuildContext context) =>
@@ -11,7 +14,7 @@ bool canGoBack(BuildContext context) =>
 bool isDarkCtx(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark;
 
-/// White rounded card used across the Islamic-tools screens.
+/// Minimal rounded card with a soft blurred emerald backdrop.
 class ToolCard extends StatelessWidget {
   const ToolCard({
     super.key,
@@ -29,34 +32,63 @@ class ToolCard extends StatelessWidget {
   final double radius;
   final bool highlight;
 
+  static final _blurFilter = ImageFilter.blur(
+    sigmaX: 12,
+    sigmaY: 12,
+    tileMode: TileMode.mirror,
+  );
+  static final _shadow = [
+    BoxShadow(
+      color: AppColors.primary.withValues(alpha: 0.05),
+      blurRadius: 12,
+      offset: const Offset(0, 4),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final dark = isDarkCtx(context);
     final border = highlight
         ? AppColors.green
         : (dark ? AppColors.darkBorder : AppColors.lightBorder);
+    final borderRadius = BorderRadius.circular(radius);
     return Container(
       margin: margin,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: borderRadius,
         border: Border.all(color: border, width: highlight ? 1.5 : 1),
-        boxShadow: dark
-            ? null
-            : [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.06),
-                  blurRadius: 16,
-                  offset: const Offset(0, 5),
-                ),
-              ],
+        boxShadow: dark ? null : _shadow,
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(radius),
-          onTap: onTap,
-          child: Padding(padding: padding, child: child),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: RepaintBoundary(
+                child: ImageFiltered(
+                  imageFilter: _blurFilter,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      image: DecorationImage(
+                        image: AppBackgrounds.emeraldGradient,
+                        fit: BoxFit.cover,
+                        opacity: dark ? 0.14 : 0.08,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: borderRadius,
+                onTap: onTap,
+                child: Padding(padding: padding, child: child),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -75,43 +107,53 @@ class HeroCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Alignment circleAlignment;
 
+  static final _blurFilter = ImageFilter.blur(
+    sigmaX: 6,
+    sigmaY: 6,
+    tileMode: TileMode.mirror,
+  );
+  static final _radius = BorderRadius.circular(28);
+  static final _shadow = [
+    BoxShadow(
+      color: AppColors.primary.withValues(alpha: 0.25),
+      blurRadius: 24,
+      offset: const Offset(0, 10),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         gradient: AppGradients.hero,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.25),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        borderRadius: _radius,
+        boxShadow: _shadow,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: _radius,
         child: Stack(
           children: [
             Positioned.fill(
-              child: Align(
-                alignment: circleAlignment,
-                child: FractionalTranslation(
-                  translation: Offset(
-                    circleAlignment.x >= 0 ? 0.3 : -0.3,
-                    circleAlignment.y >= 0 ? 0.3 : -0.3,
-                  ),
-                  child: Container(
-                    width: 170,
-                    height: 170,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0x14FFFFFF),
+              child: RepaintBoundary(
+                child: ImageFiltered(
+                  imageFilter: _blurFilter,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      image: DecorationImage(
+                        image: AppBackgrounds.quranRehal,
+                        colorFilter: ColorFilter.mode(
+                          Colors.black.withValues(alpha: 0.45),
+                          BlendMode.darken,
+                        ),
+                        fit: BoxFit.cover,
+                        alignment: Alignment.centerRight,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
+
             Padding(padding: padding, child: child),
           ],
         ),

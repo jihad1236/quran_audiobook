@@ -59,6 +59,7 @@ class SurahTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
+
           borderRadius: _radius,
           border: Border.all(
             color: isDark ? AppColors.darkBorder : AppColors.lightBorder,

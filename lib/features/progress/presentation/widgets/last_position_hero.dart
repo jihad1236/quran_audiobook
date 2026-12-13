@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/constants/app_backgrounds.dart';
 import '../../../goals/domain/entities/reading_progress_entity.dart';
 import '../../../goals/presentation/bloc/goals_cubit.dart';
 import '../../../quran/presentation/bloc/surah_lookup.dart';
@@ -14,6 +15,15 @@ class LastPositionHero extends StatelessWidget {
 
   static final _decoration = BoxDecoration(
     gradient: AppGradients.hero,
+    image: DecorationImage(
+      image: AppBackgrounds.quranRehal,
+      fit: BoxFit.cover,
+      alignment: Alignment.centerRight,
+      colorFilter: ColorFilter.mode(
+        Colors.black.withValues(alpha: 0.28),
+        BlendMode.darken,
+      ),
+    ),
     borderRadius: BorderRadius.circular(28),
     boxShadow: [
       BoxShadow(

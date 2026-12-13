@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/constants/app_backgrounds.dart';
 
 /// Gradient banner, avatar, name and "Edit profile" button (all static).
 class ProfileHeader extends StatelessWidget {
@@ -49,9 +50,20 @@ class _Banner extends StatelessWidget {
       children: [
         Container(
           height: 190,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: AppGradients.hero,
-            borderRadius: BorderRadius.vertical(bottom: Radius.circular(40)),
+            image: DecorationImage(
+              image: AppBackgrounds.mosqueGradient,
+              fit: BoxFit.contain,
+              alignment: Alignment.centerRight,
+              colorFilter: ColorFilter.mode(
+                Colors.black.withValues(alpha: 0.2),
+                BlendMode.darken,
+              ),
+            ),
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(40),
+            ),
           ),
           child: SafeArea(
             bottom: false,

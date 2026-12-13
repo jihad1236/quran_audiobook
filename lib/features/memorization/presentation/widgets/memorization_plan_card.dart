@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/constants/app_backgrounds.dart';
 import '../bloc/memorization/memorization_bloc.dart';
 import '../../domain/entities/memorization_entity.dart';
 import 'practice_range.dart';
@@ -19,6 +20,14 @@ class MemorizationPlanCard extends StatelessWidget {
 
   static final _decoration = BoxDecoration(
     gradient: AppGradients.hero,
+    image: DecorationImage(
+      image: AppBackgrounds.islamicOrnamental,
+      fit: BoxFit.cover,
+      colorFilter: ColorFilter.mode(
+        Colors.black.withValues(alpha: 0.24),
+        BlendMode.darken,
+      ),
+    ),
     borderRadius: BorderRadius.circular(28),
     boxShadow: [
       BoxShadow(

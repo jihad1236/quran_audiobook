@@ -1,11 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/constants/app_backgrounds.dart';
 
-/// Rounded-square surah artwork: green gradient with a faint geometric star.
+/// Rounded-square surah artwork using the emerald mandala asset background.
 class PlayerArtwork extends StatelessWidget {
   const PlayerArtwork({
     super.key,
@@ -23,6 +22,8 @@ class PlayerArtwork extends StatelessWidget {
     return Container(
       width: size,
       height: size,
+      alignment: Alignment.center,
+      padding: EdgeInsets.all(size * 0.08),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * 0.18),
         gradient: const LinearGradient(
@@ -30,73 +31,57 @@ class PlayerArtwork extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [AppColors.primary, AppColors.primaryDark],
         ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        image: DecorationImage(
+          image: AppBackgrounds.playerMandala,
+          fit: BoxFit.cover,
+          alignment: Alignment.centerRight,
+        ),
+        border: Border.all(
+          color: AppColors.softGold.withValues(alpha: 0.28),
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 36,
-            offset: const Offset(0, 18),
+            color: Colors.black.withValues(alpha: 0.34),
+            blurRadius: 34,
+            offset: const Offset(0, 16),
           ),
         ],
       ),
-      child: Stack(
-        alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const Positioned.fill(
-            child: RepaintBoundary(child: CustomPaint(painter: _StarPainter())),
+          Text(
+            arabicName,
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.arabicQuran(
+              fontSize: size * 0.2,
+              color: AppColors.softGold,
+            ).copyWith(
+              shadows: [
+                Shadow(
+                  color: Colors.black.withValues(alpha: 0.4),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
           ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                arabicName,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.arabicQuran(
-                  fontSize: size * 0.2,
-                  color: AppColors.softGold,
-                ),
-              ),
-              Text(
-                'SURAH $surahNumber',
-                style: TextStyle(
-                  fontSize: 13,
-                  letterSpacing: 4,
-                  color: Colors.white.withValues(alpha: 0.6),
-                ),
-              ),
-            ],
+          const SizedBox(height: 6),
+          Text(
+            'SURAH $surahNumber',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 4,
+              color: Colors.white.withValues(alpha: 0.72),
+            ),
           ),
         ],
       ),
     );
   }
-}
-
-class _StarPainter extends CustomPainter {
-  const _StarPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..color = AppColors.greenLight.withValues(alpha: 0.28);
-    final c = size.center(Offset.zero);
-    final r = size.width * 0.42;
-    canvas.drawCircle(c, r * 0.6, paint);
-    canvas.drawCircle(c, r * 0.36, paint);
-    for (final k in [1.0, 0.82]) {
-      final path = Path();
-      for (var i = 0; i < 5; i++) {
-        final a = -math.pi / 2 + i * 4 * math.pi / 5;
-        final p = c + Offset(math.cos(a), math.sin(a)) * (r * k);
-        i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
-      }
-      path.close();
-      canvas.drawPath(path, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
