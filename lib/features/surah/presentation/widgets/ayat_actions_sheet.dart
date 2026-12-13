@@ -339,7 +339,7 @@ class _TafsirBody extends StatefulWidget {
 }
 
 class _TafsirBodyState extends State<_TafsirBody> {
-  String _key = 'ibn_kathir';
+  final ValueNotifier<String> _key = ValueNotifier<String>('ibn_kathir');
 
   @override
   void initState() {
@@ -347,50 +347,60 @@ class _TafsirBodyState extends State<_TafsirBody> {
     _load();
   }
 
+  @override
+  void dispose() {
+    _key.dispose();
+    super.dispose();
+  }
+
   void _load() => context.read<AyatInsightsCubit>().loadTafsir(
-    _key,
+    _key.value,
     widget.surahId,
     widget.ayah,
   );
 
   @override
   Widget build(BuildContext context) {
-    final arabic = _key.endsWith('_ar') || _key == 'muyassar';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final e in widget.sources.entries)
-              ChoiceChip(
-                label: Text(e.value),
-                selected: _key == e.key,
-                onSelected: (_) {
-                  setState(() => _key = e.key);
-                  _load();
-                },
-              ),
-          ],
+        ValueListenableBuilder<String>(
+          valueListenable: _key,
+          builder: (_, selectedKey, _) => Wrap(
+            spacing: 8,
+            children: [
+              for (final e in widget.sources.entries)
+                ChoiceChip(
+                  label: Text(e.value),
+                  selected: selectedKey == e.key,
+                  onSelected: (_) {
+                    _key.value = e.key;
+                    _load();
+                  },
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         SizedBox(
           height: 360,
           child: BlocBuilder<AyatInsightsCubit, AyatInsightsState>(
             buildWhen: (p, c) => p.tafsir != c.tafsir,
-            builder: (ctx, state) => _insightBody<TafsirEntity>(
-              ctx,
-              state.tafsir,
-              _load,
-              (t) => SingleChildScrollView(
-                child: Text(
-                  t.isEmpty ? 'No tafsir available for this Ayat.' : t.text,
-                  textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
-                  style: Theme.of(ctx).textTheme.bodyMedium
-                      ?.copyWith(height: 1.7),
-                ),
-              ),
-            ),
+            builder: (ctx, state) =>
+                _insightBody<TafsirEntity>(ctx, state.tafsir, _load, (t) {
+                  final arabic =
+                      t.sourceKey.endsWith('_ar') || t.sourceKey == 'muyassar';
+                  return SingleChildScrollView(
+                    child: Text(
+                      t.isEmpty ? 'No tafsir available for this Ayat.' : t.text,
+                      textDirection: arabic
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
+                      style: Theme.of(ctx).textTheme.bodyMedium
+                          ?.copyWith(height: 1.7),
+                    ),
+                  );
+                }),
           ),
         ),
       ],
