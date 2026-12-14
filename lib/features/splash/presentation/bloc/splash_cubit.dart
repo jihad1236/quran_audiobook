@@ -26,7 +26,7 @@ class SplashState extends Equatable {
 class SplashCubit extends Cubit<SplashState> {
   SplashCubit({
     required this.isOnboardingCompleted,
-    this.delay = const Duration(milliseconds: 3),
+    this.delay = const Duration(milliseconds: 4),
   }) : super(const SplashState());
 
   final IsOnboardingCompleted isOnboardingCompleted;
