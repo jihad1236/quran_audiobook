@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../onboarding/domain/usecases/is_onboarding_completed.dart';
 
 enum SplashStatus { loading, ready }
 
@@ -20,11 +21,15 @@ class SplashState extends Equatable {
   List<Object?> get props => [status, nextRoute];
 }
 
-/// Owns splash startup timing and target route resolution.
+/// Owns splash startup timing and target route resolution: first launch goes
+/// to onboarding, every later launch straight to Home.
 class SplashCubit extends Cubit<SplashState> {
-  SplashCubit({this.delay = const Duration(milliseconds: 1600)})
-    : super(const SplashState());
+  SplashCubit({
+    required this.isOnboardingCompleted,
+    this.delay = const Duration(milliseconds: 1600),
+  }) : super(const SplashState());
 
+  final IsOnboardingCompleted isOnboardingCompleted;
   final Duration delay;
   Timer? _timer;
 
@@ -32,7 +37,14 @@ class SplashCubit extends Cubit<SplashState> {
     _timer?.cancel();
     _timer = Timer(delay, () {
       if (isClosed) return;
-      emit(const SplashState(status: SplashStatus.ready));
+      emit(
+        SplashState(
+          status: SplashStatus.ready,
+          nextRoute: isOnboardingCompleted()
+              ? RouteNames.home
+              : RouteNames.onboarding,
+        ),
+      );
     });
   }
 

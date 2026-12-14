@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_backgrounds.dart';
 import '../../../../core/constants/app_vectors.dart';
@@ -10,6 +11,7 @@ import '../../../../core/shared/widgets/responsive_center.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../bloc/onboarding_cubit.dart';
 
 class _OnboardingSlide {
   const _OnboardingSlide({
@@ -57,7 +59,10 @@ class _OnboardingScreenState extends State<OnboardingPage> {
     ),
   ];
 
-  void _finish() {
+  Future<void> _finish() async {
+    // Remember it so onboarding is shown on the first launch only.
+    await context.read<OnboardingCubit>().complete();
+    if (!mounted) return;
     context.go(RouteNames.home);
   }
 
@@ -102,7 +107,9 @@ class _OnboardingScreenState extends State<OnboardingPage> {
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.headingSmall(context).copyWith(
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : AppColors.primaryDark,
+                            color: isDark
+                                ? Colors.white
+                                : AppColors.primaryDark,
                           ),
                         ),
                       ),

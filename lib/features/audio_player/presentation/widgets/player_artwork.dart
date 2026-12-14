@@ -57,18 +57,19 @@ class PlayerArtwork extends StatelessWidget {
             textDirection: TextDirection.rtl,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.arabicQuran(
-              fontSize: size * 0.2,
-              color: AppColors.softGold,
-            ).copyWith(
-              shadows: [
-                Shadow(
-                  color: Colors.black.withValues(alpha: 0.4),
-                  blurRadius: 12,
-                  offset: const Offset(0, 3),
+            style:
+                AppTextStyles.arabicQuran(
+                  fontSize: size * 0.2,
+                  color: AppColors.softGold,
+                ).copyWith(
+                  shadows: [
+                    Shadow(
+                      color: Colors.black.withValues(alpha: 0.4),
+                      blurRadius: 12,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-              ],
-            ),
           ),
           const SizedBox(height: 6),
           Text(

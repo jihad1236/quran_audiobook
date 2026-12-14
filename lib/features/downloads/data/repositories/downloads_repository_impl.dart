@@ -6,6 +6,7 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../quran/domain/usecases/get_ayah_audio_urls.dart';
+import '../../../quran/domain/usecases/get_surah_ayats.dart';
 import '../../domain/entities/download_item_entity.dart';
 import '../../domain/entities/download_progress_entity.dart';
 import '../../domain/repositories/downloads_repository.dart';
@@ -16,11 +17,13 @@ class DownloadsRepositoryImpl implements DownloadsRepository {
     required this._files,
     required this._dio,
     required GetAyahAudioUrls getAyahAudioUrls,
+    this._getSurahAyats,
   }) : _getUrls = getAyahAudioUrls;
 
   final DownloadsFileDataSource _files;
   final DioClient _dio;
   final GetAyahAudioUrls _getUrls;
+  final GetSurahAyats? _getSurahAyats;
   final Map<String, CancelToken> _tokens = {};
 
   static const _retryMessage = 'Download failed. Tap resume to retry.';
@@ -81,6 +84,15 @@ class DownloadsRepositoryImpl implements DownloadsRepository {
     _tokens[id]?.cancel('replaced');
     _tokens[id] = token;
     try {
+      // Cache the Surah's Ayat text (Arabic/English/Bangla) into local storage
+      // alongside the audio MP3s so downloaded Surahs work 100% offline.
+      if (_getSurahAyats != null) {
+        try {
+          await _getSurahAyats(
+            GetSurahAyatsParams(surahId, reciterId: reciterId),
+          );
+        } catch (_) {}
+      }
       final urls = (await _getUrls(GetAyahAudioUrlsParams(surahId, reciterId)))
           .fold((f) => throw f, (u) => u);
       for (var i = 0; i < urls.length; i++) {

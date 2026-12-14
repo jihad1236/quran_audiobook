@@ -1,5 +1,10 @@
 import 'package:get_it/get_it.dart';
 
+import '../../../features/quran/data/datasources/quran_cache_datasource.dart';
+import '../../../features/quran/data/repositories/quran_offline_repository_impl.dart';
+import '../../../features/quran/domain/repositories/quran_offline_repository.dart';
+import '../../../features/quran/domain/usecases/offline_library_usecases.dart';
+import '../../../features/quran/presentation/bloc/offline_library_cubit.dart';
 import '../../../features/quran/data/datasources/library_prefs_local_datasource.dart';
 import '../../../features/quran/data/datasources/quran_local_datasource.dart';
 import '../../../features/quran/data/datasources/quran_remote_datasource.dart';
@@ -27,6 +32,9 @@ void registerQuranModule(GetIt sl) {
     ..registerLazySingleton<QuranLocalDataSource>(
       () => const QuranLocalDataSourceImpl(),
     )
+    ..registerLazySingleton<QuranCacheDataSource>(
+      () => QuranCacheDataSourceImpl(sl()),
+    )
     ..registerLazySingleton<LibraryPrefsLocalDataSource>(
       () => LibraryPrefsLocalDataSourceImpl(sl()),
     )
@@ -35,7 +43,16 @@ void registerQuranModule(GetIt sl) {
       () => LibraryPrefsRepositoryImpl(sl()),
     )
     ..registerLazySingleton<QuranRepository>(
-      () => QuranRepositoryImpl(remote: sl(), local: sl()),
+      () => QuranRepositoryImpl(
+        remote: sl(),
+        local: sl(),
+        cache: sl(),
+        network: sl(),
+      ),
+    )
+    ..registerLazySingleton<QuranOfflineRepository>(
+      () =>
+          QuranOfflineRepositoryImpl(remote: sl(), cache: sl(), network: sl()),
     )
     // use cases
     ..registerLazySingleton(() => GetSurahs(sl()))
@@ -49,7 +66,13 @@ void registerQuranModule(GetIt sl) {
     ..registerLazySingleton(() => LoadLibraryPrefs(sl()))
     ..registerLazySingleton(() => SaveFavoriteSurahs(sl()))
     ..registerLazySingleton(() => SaveRecentSurahs(sl()))
+    ..registerLazySingleton(() => SyncQuranLibrary(sl()))
+    ..registerLazySingleton(() => GetOfflineLibraryStatus(sl()))
     // blocs
+    ..registerLazySingleton(
+      () => OfflineLibraryCubit(sync: sl(), getStatus: sl(), network: sl()),
+      dispose: (c) => c.close(),
+    )
     ..registerFactory(
       () => QuranLibraryBloc(
         getSurahs: sl(),

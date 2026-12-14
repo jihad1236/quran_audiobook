@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:quran_audiobook/app/router/route_names.dart';
 import 'package:quran_audiobook/app/app.dart';
 import 'package:quran_audiobook/app/di/injection_container.dart';
+import 'package:quran_audiobook/core/constants/storage_keys.dart';
+import 'package:quran_audiobook/core/storage/local_storage.dart';
 import 'package:quran_audiobook/core/shared/widgets/surah_tile.dart';
 import 'package:quran_audiobook/features/quran/domain/repositories/quran_repository.dart';
 
@@ -23,6 +25,10 @@ Future<void> _openQuranTab(WidgetTester tester) async {
 void main() {
   setUp(() async {
     await setUpTestApp();
+    // The router guard sends first-launch users to onboarding.
+    await sl<LocalStorage>().setString(StorageKeys.onboardingDone, '1');
+    // Keep the transient top reminder out of layout/tap tests.
+    await sl<LocalStorage>().setString(StorageKeys.reminderShown, "3");
     sl
       ..unregister<QuranRepository>()
       ..registerLazySingleton<QuranRepository>(FakeQuranRepository.new);

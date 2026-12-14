@@ -88,17 +88,6 @@ class HomeGreetingHeader extends StatelessWidget {
               tooltip: 'Search Quran',
               onTap: () => context.push(RouteNames.search),
             ),
-            const SizedBox(width: 8),
-            _CircleButton(
-              icon: Icons.notifications_none_rounded,
-              tooltip: 'Reminders',
-              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Daily Quran reminder is active for 6:00 AM.'),
-                ),
-              ),
-              dot: true,
-            ),
           ],
         ),
         const SizedBox(height: 16),

@@ -153,7 +153,8 @@ class _NamesBodyState extends State<_NamesBody> {
                         child: ValueListenableBuilder<AsmaName?>(
                           valueListenable: _selected,
                           builder: (_, picked, _) {
-                            final active = (picked != null &&
+                            final active =
+                                (picked != null &&
                                     names.any((n) => n.number == picked.number))
                                 ? picked
                                 : names.first;

@@ -16,14 +16,12 @@ class SplashPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<SplashCubit>(
-      create: (_) => SplashCubit()..start(),
-      child: BlocListener<SplashCubit, SplashState>(
-        listenWhen: (p, c) =>
-            p.status != c.status && c.status == SplashStatus.ready,
-        listener: (context, state) => context.go(state.nextRoute),
-        child: const _SplashView(),
-      ),
+    // SplashCubit is provided by the route (see app_router.dart).
+    return BlocListener<SplashCubit, SplashState>(
+      listenWhen: (p, c) =>
+          p.status != c.status && c.status == SplashStatus.ready,
+      listener: (context, state) => context.go(state.nextRoute),
+      child: const _SplashView(),
     );
   }
 }

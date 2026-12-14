@@ -18,6 +18,52 @@ class AyatModel extends AyatEntity {
     super.audioUrl,
   });
 
+  AyatModel withAudioUrl(String url) => AyatModel(
+    id: id,
+    surahId: surahId,
+    ayatNumber: ayatNumber,
+    arabicText: arabicText,
+    transliteration: transliteration,
+    englishTranslation: englishTranslation,
+    banglaTranslation: banglaTranslation,
+    juzNumber: juzNumber,
+    pageNumber: pageNumber,
+    sajdahInfo: sajdahInfo,
+    durationSeconds: durationSeconds,
+    tafsirText: tafsirText,
+    tafsirSource: tafsirSource,
+    audioUrl: url,
+  );
+
+  /// Cache form. The audio URL is reciter-specific and cached separately.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'surahId': surahId,
+    'n': ayatNumber,
+    'ar': arabicText,
+    'tr': transliteration,
+    'en': englishTranslation,
+    'bn': banglaTranslation,
+    'juz': juzNumber,
+    'page': pageNumber,
+    'sajdah': sajdahInfo,
+    'dur': durationSeconds,
+  };
+
+  factory AyatModel.fromJson(Map<String, dynamic> j) => AyatModel(
+    id: j['id'] as int,
+    surahId: j['surahId'] as int,
+    ayatNumber: j['n'] as int,
+    arabicText: j['ar'] as String,
+    transliteration: j['tr'] as String,
+    englishTranslation: j['en'] as String,
+    banglaTranslation: j['bn'] as String,
+    juzNumber: (j['juz'] as int?) ?? 1,
+    pageNumber: (j['page'] as int?) ?? 1,
+    sajdahInfo: j['sajdah'] as String?,
+    durationSeconds: (j['dur'] as int?) ?? 8,
+  );
+
   /// One verse of `/quran/surah/{n}`.
   factory AyatModel.fromVerse(int surahId, Map<String, dynamic> v) {
     final tr = (v['translations'] as Map?)?.cast<String, dynamic>() ?? {};

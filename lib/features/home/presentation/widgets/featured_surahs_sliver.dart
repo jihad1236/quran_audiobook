@@ -32,7 +32,7 @@ class FeaturedSurahsSliver extends StatelessWidget {
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               crossAxisSpacing: 16,
-              mainAxisExtent: 104,
+              mainAxisExtent: 128,
             ),
             itemBuilder: (_, i) => _FeaturedSurahTile(
               key: ValueKey(featured[i].id),

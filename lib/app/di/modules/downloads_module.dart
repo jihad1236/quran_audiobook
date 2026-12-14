@@ -12,6 +12,7 @@ import '../../../features/downloads/domain/usecases/download_surah.dart';
 import '../../../features/downloads/domain/usecases/get_completed_downloads.dart';
 import '../../../features/downloads/domain/usecases/get_local_ayah_path.dart';
 import '../../../features/downloads/presentation/bloc/downloads/downloads_bloc.dart';
+import '../../../features/quran/domain/usecases/get_surah_ayats.dart';
 
 void registerDownloadsModule(GetIt sl) {
   sl
@@ -27,6 +28,7 @@ void registerDownloadsModule(GetIt sl) {
         files: sl(),
         dio: sl(),
         getAyahAudioUrls: sl(),
+        getSurahAyats: sl<GetSurahAyats>(),
       ),
     )
     // use cases
