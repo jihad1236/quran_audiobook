@@ -21,12 +21,13 @@ class SplashState extends Equatable {
   List<Object?> get props => [status, nextRoute];
 }
 
-/// Owns splash startup timing and target route resolution: first launch goes
-/// to onboarding, every later launch straight to Home.
+/// Owns splash startup timing and target route resolution: first launch skips
+/// the splash and goes straight to onboarding; every later launch shows the
+/// splash for [delay], then opens Home.
 class SplashCubit extends Cubit<SplashState> {
   SplashCubit({
     required this.isOnboardingCompleted,
-    this.delay = const Duration(milliseconds: 4),
+    this.delay = const Duration(milliseconds: 2500),
   }) : super(const SplashState());
 
   final IsOnboardingCompleted isOnboardingCompleted;
@@ -35,14 +36,15 @@ class SplashCubit extends Cubit<SplashState> {
 
   void start() {
     _timer?.cancel();
-    _timer = Timer(delay, () {
+    // First launch skips the splash wait. A zero-delay timer (not a sync emit)
+    // lets the page's BlocListener subscribe before the state changes.
+    final firstLaunch = !isOnboardingCompleted();
+    _timer = Timer(firstLaunch ? Duration.zero : delay, () {
       if (isClosed) return;
       emit(
         SplashState(
           status: SplashStatus.ready,
-          nextRoute: isOnboardingCompleted()
-              ? RouteNames.home
-              : RouteNames.onboarding,
+          nextRoute: firstLaunch ? RouteNames.onboarding : RouteNames.home,
         ),
       );
     });
