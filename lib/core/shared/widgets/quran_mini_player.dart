@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../constants/app_backgrounds.dart';
+import '../../constants/app_icons.dart';
+import 'app_icon.dart';
 
 /// Floating green player bar docked above the bottom navigation.
 class QuranMiniPlayer extends StatelessWidget {
@@ -73,8 +75,8 @@ class QuranMiniPlayer extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: _artDecoration,
                     child: arabicTitle == null
-                        ? const Icon(
-                            Icons.menu_book_rounded,
+                        ? const AppIcon(
+                            AppIcons.quran,
                             color: AppColors.softGold,
                           )
                         : Text(

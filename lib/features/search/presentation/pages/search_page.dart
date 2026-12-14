@@ -14,6 +14,7 @@ import '../../../audio_player/presentation/bloc/audio_player/audio_player_bloc.d
 import '../../../quran/domain/entities/ayat_entity.dart';
 import '../../../quran/presentation/bloc/surah_lookup.dart';
 import '../bloc/search/search_bloc.dart';
+import '../../../../core/constants/app_icons.dart';
 
 /// Needs a [SearchBloc] above it (provided by the route).
 class SearchPage extends StatelessWidget {
@@ -100,7 +101,7 @@ class _SearchResults extends StatelessWidget {
         }
         if (state.query.trim().isEmpty) {
           return const EmptyStateWidget(
-            icon: Icons.search_rounded,
+            icon: AppIcons.search,
             title: 'Search the Quran',
             subtitle: 'Find Ayat by text, translation or reference.',
           );

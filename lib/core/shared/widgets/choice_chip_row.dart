@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
+import 'app_icon.dart';
 
 /// Horizontally scrollable single-select pills.
 class ChoiceChipRow<T> extends StatelessWidget {
@@ -17,7 +18,7 @@ class ChoiceChipRow<T> extends StatelessWidget {
   final T selected;
   final String Function(T) labelOf;
   final ValueChanged<T> onSelected;
-  final IconData? Function(T)? iconOf;
+  final Object? Function(T)? iconOf;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +51,7 @@ class ChoiceChipRow<T> extends StatelessWidget {
                 child: Row(
                   children: [
                     if (icon != null) ...[
-                      Icon(icon, size: 20, color: active ? fg : fill),
+                      AppIcon(icon, size: 20, color: active ? fg : fill),
                       const SizedBox(width: 8),
                     ],
                     Text(

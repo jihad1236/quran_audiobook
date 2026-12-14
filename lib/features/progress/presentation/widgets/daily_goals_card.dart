@@ -6,6 +6,8 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/shared/widgets/app_card.dart';
 import '../../../goals/domain/entities/daily_goal_entity.dart';
 import '../../../goals/presentation/bloc/goals_cubit.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 class DailyGoalsCard extends StatelessWidget {
   const DailyGoalsCard({super.key});
@@ -16,7 +18,7 @@ class DailyGoalsCard extends StatelessWidget {
     AppColors.greenBright,
   ];
   static const _ringIcons = [
-    Icons.menu_book_rounded,
+    AppIcons.quran,
     Icons.headphones_rounded,
     Icons.psychology_rounded,
   ];
@@ -65,7 +67,7 @@ class _GoalRow extends StatelessWidget {
   final String detail;
   final double value;
   final Color color;
-  final IconData icon;
+  final Object icon;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +90,7 @@ class _GoalRow extends StatelessWidget {
                     backgroundColor: color.withValues(alpha: 0.14),
                   ),
                 ),
-                Icon(icon, size: 20, color: color),
+                AppIcon(icon, size: 20, color: color),
               ],
             ),
           ),

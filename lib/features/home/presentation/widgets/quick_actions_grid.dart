@@ -5,19 +5,21 @@ import '../../../../app/router/app_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 enum _QuickAction {
-  read('Read Quran', Icons.menu_book_rounded),
+  read('Read Quran', AppIcons.quran),
   listen('Listen', Icons.headphones_rounded),
-  bookmarks('Bookmarks', Icons.bookmark_rounded),
+  bookmarks('Bookmarks', AppIcons.bookmark),
   downloads('Downloads', Icons.download_for_offline_rounded),
   memorize('Memorize', Icons.psychology_rounded),
-  search('Search', Icons.search_rounded);
+  search('Search', AppIcons.search);
 
   const _QuickAction(this.label, this.icon);
 
   final String label;
-  final IconData icon;
+  final Object icon;
 
   void run(BuildContext context) {
     switch (this) {
@@ -92,7 +94,7 @@ class _QuickActionTile extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
+              AppIcon(
                 action.icon,
                 color: isDark ? AppColors.softGold : AppColors.primary,
                 size: 28,

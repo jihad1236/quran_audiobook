@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import 'nav_destinations.dart';
+import '../../core/constants/app_icons.dart';
+import '../../core/shared/widgets/app_icon.dart';
 
 class BottomNavBar extends StatelessWidget {
   const BottomNavBar({
@@ -65,7 +67,7 @@ class NavButton extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final Object icon;
   final String label;
   final bool selected;
   final bool isDark;
@@ -93,7 +95,7 @@ class NavButton extends StatelessWidget {
                 gradient: selected ? AppGradients.brand : null,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Icon(
+              child: AppIcon(
                 icon,
                 size: 24,
                 color: selected ? Colors.white : AppColors.muted,
@@ -190,7 +192,7 @@ class _Brand extends StatelessWidget {
         gradient: AppGradients.brand,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const Icon(Icons.menu_book_rounded, color: Colors.white),
+      child: const AppIcon(AppIcons.quran, color: Colors.white),
     );
     if (!extended) return mark;
     return Row(
@@ -220,7 +222,7 @@ class _RailItem extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final Object icon;
   final String label;
   final bool selected;
   final bool extended;
@@ -238,7 +240,7 @@ class _RailItem extends StatelessWidget {
         gradient: selected ? AppGradients.brand : null,
         borderRadius: BorderRadius.circular(extended ? 14 : 20),
       ),
-      child: Icon(
+      child: AppIcon(
         icon,
         size: 22,
         color: selected ? Colors.white : AppColors.muted,

@@ -7,6 +7,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../quran/presentation/bloc/quran_library/quran_library_bloc.dart';
 import '../bloc/bookmarks/bookmarks_bloc.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 /// Title, saved counts and the search button. Rebuilds only when a count
 /// changes.
@@ -78,11 +80,7 @@ class _SearchButton extends StatelessWidget {
         decoration: const BoxDecoration(gradient: AppGradients.brand),
         child: InkWell(
           onTap: () => context.push(RouteNames.search),
-          child: const Icon(
-            Icons.search_rounded,
-            color: Colors.white,
-            size: 26,
-          ),
+          child: const AppIcon(AppIcons.search, color: Colors.white, size: 26),
         ),
       ),
     );

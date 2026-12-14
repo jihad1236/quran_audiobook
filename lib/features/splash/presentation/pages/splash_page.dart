@@ -73,8 +73,7 @@ class _SplashView extends StatelessWidget {
                         color: AppColors.softGold,
                       ).copyWith(height: 1.3),
                     ),
-                    const SizedBox(height: 22),
-                    const _TaglinePill(),
+
                     const Spacer(flex: 5),
                     const _ProgressBar(),
                     const SizedBox(height: 14),
@@ -86,7 +85,7 @@ class _SplashView extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const Spacer(flex: 2),
+                    const Spacer(flex: 4),
                     Text(
                       'Offline library ready · v1.0',
                       style: captionStyle.copyWith(
@@ -109,13 +108,23 @@ class _SplashView extends StatelessWidget {
 class _LogoEmblem extends StatelessWidget {
   const _LogoEmblem();
 
-  static final _glow = BoxDecoration(
-    shape: BoxShape.circle,
+  static final _badge = BoxDecoration(
+    color: const Color(0xFFF4FBF7),
+    borderRadius: BorderRadius.circular(36),
+    border: Border.all(
+      color: AppColors.softGold.withValues(alpha: 0.45),
+      width: 1.5,
+    ),
     boxShadow: [
       BoxShadow(
         color: AppColors.primary.withValues(alpha: 0.45),
-        blurRadius: 56,
-        spreadRadius: 8,
+        blurRadius: 48,
+        spreadRadius: 4,
+      ),
+      BoxShadow(
+        color: Colors.black.withValues(alpha: 0.35),
+        blurRadius: 24,
+        offset: const Offset(0, 12),
       ),
     ],
   );
@@ -130,12 +139,13 @@ class _LogoEmblem extends StatelessWidget {
         builder: (_, scale, child) =>
             Transform.scale(scale: scale, child: child),
         child: Container(
-          width: 210,
-          height: 210,
-          decoration: _glow,
+          width: 150,
+          height: 150,
+          padding: const EdgeInsets.all(14),
+          decoration: _badge,
           child: Image(
             image: AppBackgrounds.appLogo,
-            fit: BoxFit.contain,
+            fit: BoxFit.cover,
             filterQuality: FilterQuality.medium,
           ),
         ),
@@ -164,31 +174,6 @@ class _BrandTitle extends StatelessWidget {
             letterSpacing: -0.8,
             height: 1.15,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TaglinePill extends StatelessWidget {
-  const _TaglinePill();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0x20FFFFFF),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: AppColors.softGold.withValues(alpha: 0.3)),
-      ),
-      child: const Text(
-        'LISTEN · RECITE · REMEMBER',
-        style: TextStyle(
-          color: AppColors.softGold,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 3.2,
         ),
       ),
     );

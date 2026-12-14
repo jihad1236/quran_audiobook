@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../pages/explore_common.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 /// Pill search box (same look as [SubmitSearch]) that reports both typing
 /// (to be debounced by the cubit) and keyboard submit.
@@ -55,10 +57,7 @@ class IslamicSearchField extends StatelessWidget {
             border: border,
             enabledBorder: border,
             focusedBorder: border,
-            prefixIcon: const Icon(
-              Icons.search_rounded,
-              color: AppColors.green,
-            ),
+            prefixIcon: const AppIcon(AppIcons.search, color: AppColors.green),
             contentPadding: const EdgeInsets.symmetric(vertical: 16),
           ),
         ),

@@ -10,6 +10,8 @@ import '../../../quran/domain/entities/ayat_entity.dart';
 import '../../../quran/presentation/bloc/quran_library/quran_library_bloc.dart';
 import '../../../quran/presentation/bloc/surah_lookup.dart';
 import '../bloc/home_cubit.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 /// Daily ayah card; rebuilds only when the loaded ayah changes.
 class DailyAyatCard extends StatelessWidget {
@@ -116,8 +118,8 @@ class _DailyAyatView extends StatelessWidget {
               IconButton(
                 onPressed: () => _bookmark(context),
                 tooltip: 'Bookmark',
-                icon: const Icon(
-                  Icons.bookmark_border_rounded,
+                icon: const AppIcon(
+                  AppIcons.bookmark,
                   color: AppColors.primary,
                 ),
               ),

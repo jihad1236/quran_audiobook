@@ -10,6 +10,8 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/shared/widgets/responsive_center.dart';
 import '../../../surah/presentation/widgets/reading_settings_sheet.dart';
 import '../bloc/settings_cubit.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -276,8 +278,8 @@ class _AccountCard extends StatelessWidget {
                   color: AppColors.glass,
                   border: Border.all(color: Colors.white38, width: 2),
                 ),
-                child: const Icon(
-                  Icons.person_rounded,
+                child: const AppIcon(
+                  AppIcons.profile,
                   color: Colors.white,
                   size: 28,
                 ),

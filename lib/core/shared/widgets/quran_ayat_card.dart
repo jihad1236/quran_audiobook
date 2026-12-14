@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../constants/app_icons.dart';
+import 'app_icon.dart';
 
 class QuranAyatCard extends StatelessWidget {
   const QuranAyatCard({
@@ -133,8 +135,8 @@ class QuranAyatCard extends StatelessWidget {
                   IconButton(
                     onPressed: onBookmark,
                     tooltip: 'Bookmark Ayat',
-                    icon: Icon(
-                      isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                    icon: AppIcon(
+                      AppIcons.bookmark,
                       color: isBookmarked ? AppColors.gold : AppColors.muted,
                     ),
                   ),

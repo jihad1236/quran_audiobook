@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../constants/app_icons.dart';
+import 'app_icon.dart';
 
 /// Compact, dismissible banner that slides in from the top of the screen.
 /// Auto-hides, swipe up or tap ✕ to dismiss. Only one is shown at a time.
@@ -15,7 +17,7 @@ class TopReminder {
     OverlayState overlay, {
     required String title,
     required String message,
-    IconData icon = Icons.menu_book_rounded,
+    Object icon = AppIcons.quran,
     String? actionLabel,
     VoidCallback? onAction,
     Duration duration = const Duration(seconds: 7),
@@ -59,7 +61,7 @@ class _ReminderCard extends StatefulWidget {
 
   final String title;
   final String message;
-  final IconData icon;
+  final Object icon;
   final String? actionLabel;
   final VoidCallback? onAction;
   final Duration duration;
@@ -163,7 +165,7 @@ class _ReminderCardState extends State<_ReminderCard>
                 color: Colors.white.withValues(alpha: .14),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(widget.icon, color: AppColors.softGold, size: 22),
+              child: AppIcon(widget.icon, color: AppColors.softGold, size: 22),
             ),
             const SizedBox(width: 12),
             Expanded(

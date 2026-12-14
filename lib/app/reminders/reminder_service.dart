@@ -6,6 +6,7 @@ import '../../core/shared/widgets/top_reminder.dart';
 import '../../core/storage/local_storage.dart';
 import '../router/app_router.dart' show rootNavigatorKey;
 import '../router/route_names.dart';
+import '../../core/constants/app_icons.dart';
 
 /// Shows the daily-reading reminder banner at most [maxShows] times in total
 /// (count persisted across launches).
@@ -45,7 +46,7 @@ class ReminderService {
     required String title,
     required String message,
     String? action,
-    IconData icon = Icons.menu_book_rounded,
+    Object icon = AppIcons.quran,
     Duration duration = const Duration(seconds: 7),
   }) {
     final overlay = rootNavigatorKey.currentState?.overlay;

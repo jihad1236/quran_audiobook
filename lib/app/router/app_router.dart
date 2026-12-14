@@ -41,26 +41,13 @@ import '../../features/surah/presentation/pages/surah_reader_page.dart';
 import '../shell/app_shell.dart';
 import '../../features/onboarding/presentation/bloc/onboarding_cubit.dart';
 import '../../features/splash/presentation/bloc/splash_cubit.dart';
+import 'app_transitions.dart';
 import 'route_guards.dart';
 import 'route_names.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
 );
-
-/// Slide-up transition used for the full-screen player.
-CustomTransitionPage<void> _slideUp(GoRouterState state, Widget child) =>
-    CustomTransitionPage<void>(
-      key: state.pageKey,
-      child: child,
-      transitionDuration: const Duration(milliseconds: 280),
-      transitionsBuilder: (context, animation, _, child) => SlideTransition(
-        position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(
-          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-        ),
-        child: child,
-      ),
-    );
 
 GoRouter createAppRouter({
   required bool Function() isOnboardingCompleted,
@@ -72,20 +59,31 @@ GoRouter createAppRouter({
   routes: [
     GoRoute(
       path: RouteNames.splash,
-      builder: (_, _) => BlocProvider(
-        create: (_) => sl<SplashCubit>()..start(),
-        child: const SplashPage(),
+      pageBuilder: (_, state) => fadePage(
+        state,
+        BlocProvider(
+          create: (_) => sl<SplashCubit>()..start(),
+          child: const SplashPage(),
+        ),
       ),
     ),
     GoRoute(
       path: RouteNames.onboarding,
-      builder: (_, _) => BlocProvider(
-        create: (_) => sl<OnboardingCubit>(),
-        child: const OnboardingPage(),
+      pageBuilder: (_, state) => fadePage(
+        state,
+        BlocProvider(
+          create: (_) => sl<OnboardingCubit>(),
+          child: const OnboardingPage(),
+        ),
       ),
     ),
-    StatefulShellRoute.indexedStack(
+    StatefulShellRoute(
       builder: (_, _, shell) => AppShell(navigationShell: shell),
+      navigatorContainerBuilder: (_, shell, children) =>
+          AnimatedBranchContainer(
+            currentIndex: shell.currentIndex,
+            children: children,
+          ),
       branches: [
         StatefulShellBranch(
           routes: [
@@ -155,7 +153,7 @@ GoRouter createAppRouter({
     GoRoute(
       path: RouteNames.player,
       parentNavigatorKey: rootNavigatorKey,
-      pageBuilder: (_, state) => _slideUp(state, const AudioPlayerPage()),
+      pageBuilder: (_, state) => slideUpPage(state, const AudioPlayerPage()),
     ),
     GoRoute(
       path: RouteNames.search,

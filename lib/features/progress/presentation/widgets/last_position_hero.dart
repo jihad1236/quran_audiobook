@@ -8,6 +8,8 @@ import '../../../../core/constants/app_backgrounds.dart';
 import '../../../goals/domain/entities/reading_progress_entity.dart';
 import '../../../goals/presentation/bloc/goals_cubit.dart';
 import '../../../quran/presentation/bloc/surah_lookup.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 /// Tappable "last position" hero; opens the surah reader.
 class LastPositionHero extends StatelessWidget {
@@ -90,8 +92,8 @@ class LastPositionHero extends StatelessWidget {
                   color: Colors.white,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.menu_book_rounded,
+                child: const AppIcon(
+                  AppIcons.quran,
                   color: AppColors.primaryDark,
                 ),
               ),

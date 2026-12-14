@@ -1,7 +1,7 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../router/app_transitions.dart';
 import 'app_colors.dart';
 
 class AppTheme {
@@ -14,18 +14,7 @@ class AppTheme {
   static ThemeData light() => _light;
   static ThemeData dark() => _dark;
 
-  // Android/iOS keep their native transitions; desktop/web get a fade-based
-  // one instead of the stretchy mobile slide.
-  static const _pageTransitions = PageTransitionsTheme(
-    builders: {
-      TargetPlatform.android: ZoomPageTransitionsBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-      TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
-      TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
-      TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
-      TargetPlatform.fuchsia: ZoomPageTransitionsBuilder(),
-    },
-  );
+  static const _pageTransitions = appPageTransitions;
 
   static const _scrollbarTheme = ScrollbarThemeData(
     thickness: WidgetStatePropertyAll(6),

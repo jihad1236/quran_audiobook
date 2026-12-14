@@ -1,18 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/shared/widgets/app_card.dart';
+import '../../../goals/presentation/bloc/goals_cubit.dart';
 
-/// Static weekly listening bars (no per-user data yet).
+/// Weekly listening bars built from saved activity. Only today's minutes are
+/// recorded so far; other days stay empty until there is real data.
 class WeeklyChartCard extends StatelessWidget {
   const WeeklyChartCard({super.key});
 
   static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  static const _weekly = [0.8, 0.5, 1.0, 0.7, 1.0, 0.6, 1.0];
 
   @override
   Widget build(BuildContext context) {
+    final minutes = context.select<GoalsCubit, int>(
+      (c) => c.state.listeningMinutesToday,
+    );
+    final today = DateTime.now().weekday - 1; // Mon = 0
+    final values = [for (var i = 0; i < 7; i++) i == today ? minutes : 0];
+    final max = values.reduce((a, b) => a > b ? a : b);
     return RepaintBoundary(
       child: AppCard(
         padding: const EdgeInsets.all(20),
@@ -31,32 +39,49 @@ class WeeklyChartCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            SizedBox(
-              height: 130,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (var i = 0; i < 7; i++)
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Container(
-                            width: 22,
-                            height: 100 * _weekly[i],
-                            decoration: BoxDecoration(
-                              gradient: AppGradients.brand,
-                              borderRadius: BorderRadius.circular(8),
+            if (max == 0)
+              SizedBox(
+                height: 130,
+                child: Center(
+                  child: Text(
+                    'No listening yet. Your activity will appear here.',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.caption(context),
+                  ),
+                ),
+              )
+            else
+              SizedBox(
+                height: 130,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (var i = 0; i < 7; i++)
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Container(
+                              width: 22,
+                              height: values[i] == 0
+                                  ? 4
+                                  : 100 * values[i] / max,
+                              decoration: BoxDecoration(
+                                gradient: AppGradients.brand,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(_days[i], style: AppTextStyles.caption(context)),
-                        ],
+                            const SizedBox(height: 8),
+                            Text(
+                              _days[i],
+                              style: AppTextStyles.caption(context),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),

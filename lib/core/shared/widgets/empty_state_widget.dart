@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import 'app_icon.dart';
 
 class EmptyStateWidget extends StatelessWidget {
   const EmptyStateWidget({
@@ -13,14 +14,14 @@ class EmptyStateWidget extends StatelessWidget {
     this.onAction,
   });
 
-  final IconData icon;
+  final Object icon;
   final String title;
   final String subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
 
   static final _iconDecoration = BoxDecoration(
-    color: AppColors.emerald.withValues(alpha: 0.18),
+    color: AppColors.emerald.withValues(alpha: 0.80),
     shape: BoxShape.circle,
   );
 
@@ -36,7 +37,7 @@ class EmptyStateWidget extends StatelessWidget {
               width: 68,
               height: 68,
               decoration: _iconDecoration,
-              child: Icon(icon, size: 32, color: AppColors.gold),
+              child: AppIcon(icon, size: 32, color: AppColors.mintWash),
             ),
             const SizedBox(height: 16),
             Text(
