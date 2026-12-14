@@ -13,6 +13,8 @@ import '../../../quran/domain/entities/tafsir_entity.dart';
 import '../../../quran/domain/entities/word_entity.dart';
 import '../../../quran/presentation/bloc/load_status.dart';
 import '../bloc/ayat_insights_cubit.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 Future<void> showAyatActionsSheet(
   BuildContext context, {
@@ -123,7 +125,7 @@ Future<void> showAyatActionsSheet(
             ),
             if (onBookmark != null)
               _ActionTile(
-                icon: Icons.bookmark_rounded,
+                icon: AppIcons.bookmark,
                 title: 'Bookmark ayah',
                 subtitle: 'Save to a collection with a note',
                 gold: true,
@@ -189,7 +191,7 @@ class _ActionTile extends StatelessWidget {
     this.primary = false,
     this.gold = false,
   });
-  final IconData icon;
+  final Object icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -232,7 +234,7 @@ class _ActionTile extends StatelessWidget {
                                   : AppColors.lightBorder),
                       ),
               ),
-              child: Icon(icon, size: 22, color: fg),
+              child: AppIcon(icon, size: 22, color: fg),
             ),
             const SizedBox(width: 16),
             Expanded(

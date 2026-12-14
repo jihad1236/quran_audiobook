@@ -5,6 +5,8 @@ import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_backgrounds.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 /// Gradient banner, avatar, name and "Edit profile" button (all static).
 class ProfileHeader extends StatelessWidget {
@@ -109,8 +111,8 @@ class _Banner extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: AppColors.mint,
               ),
-              child: Icon(
-                Icons.person_rounded,
+              child: AppIcon(
+                AppIcons.profile,
                 size: 64,
                 color: AppColors.primary,
               ),

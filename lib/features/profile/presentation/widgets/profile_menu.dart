@@ -6,10 +6,11 @@ import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import 'profile_decoration.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 enum _MenuEntry {
-  bookmarks(Icons.bookmark_rounded, 'My Bookmarks'),
-  notes(Icons.sticky_note_2_rounded, 'My Notes'),
+  bookmarks(AppIcons.bookmark, 'My Bookmarks'),
   history(Icons.history_rounded, 'Reading History'),
   memorization(Icons.psychology_rounded, 'Memorization'),
   tools(Icons.explore_rounded, 'Islamic Tools'),
@@ -17,13 +18,12 @@ enum _MenuEntry {
 
   const _MenuEntry(this.icon, this.title);
 
-  final IconData icon;
+  final Object icon;
   final String title;
 
   void open(BuildContext context) {
     switch (this) {
       case bookmarks:
-      case notes:
         context.goToTab(2);
       case history:
         context.push(RouteNames.progress);
@@ -89,7 +89,7 @@ class _MenuRow extends StatelessWidget {
                 color: isDark ? AppColors.glass : AppColors.mint,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
+              child: AppIcon(
                 entry.icon,
                 color: isDark ? AppColors.softGold : AppColors.primary,
                 size: 20,

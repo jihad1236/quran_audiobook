@@ -9,6 +9,7 @@ import '../bloc/bookmarks/bookmarks_bloc.dart';
 import 'bookmark_ayah_card.dart';
 import 'bookmark_tab.dart';
 import 'saved_surah_card.dart';
+import '../../../../core/constants/app_icons.dart';
 
 /// Content under the tab chips. Switches list per tab; each list listens only
 /// to the slice of state it renders.
@@ -40,13 +41,12 @@ class _AyahBookmarksList extends StatelessWidget {
     final items = context.select<BookmarksBloc, List<BookmarkEntity>>(
       (b) => switch (tab) {
         BookmarkTab.favorites => b.state.favorites,
-        BookmarkTab.notes => b.state.withNotes,
         _ => b.state.items,
       },
     );
     if (items.isEmpty) {
       return const EmptyStateWidget(
-        icon: Icons.bookmark_border_rounded,
+        icon: AppIcons.bookmark,
         title: 'Nothing here yet',
         subtitle: 'Tap the bookmark icon on any Ayat to save it here.',
       );
@@ -79,7 +79,7 @@ class _SavedSurahsList extends StatelessWidget {
     );
     if (ids.isEmpty) {
       return const EmptyStateWidget(
-        icon: Icons.menu_book_rounded,
+        icon: AppIcons.quran,
         title: 'No saved Surahs',
         subtitle: 'Add a Surah to favorites from the Quran tab.',
       );

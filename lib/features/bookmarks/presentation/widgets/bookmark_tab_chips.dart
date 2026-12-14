@@ -6,7 +6,7 @@ import '../../../quran/presentation/bloc/quran_library/quran_library_bloc.dart';
 import '../bloc/bookmarks/bookmarks_bloc.dart';
 import 'bookmark_tab.dart';
 
-typedef _Counts = ({int ayahs, int surahs, int favorites, int notes});
+typedef _Counts = ({int ayahs, int surahs, int favorites});
 
 class BookmarkTabChips extends StatelessWidget {
   const BookmarkTabChips({super.key, required this.tab});
@@ -21,18 +21,10 @@ class BookmarkTabChips extends StatelessWidget {
     final favorites = context.select<BookmarksBloc, int>(
       (b) => b.state.favorites.length,
     );
-    final notes = context.select<BookmarksBloc, int>(
-      (b) => b.state.withNotes.length,
-    );
     final surahs = context.select<QuranLibraryBloc, int>(
       (b) => b.state.favoriteSurahIds.length,
     );
-    final counts = (
-      ayahs: ayahs,
-      surahs: surahs,
-      favorites: favorites,
-      notes: notes,
-    );
+    final counts = (ayahs: ayahs, surahs: surahs, favorites: favorites);
     return Padding(
       padding: const EdgeInsets.only(left: 20, bottom: 14),
       child: ValueListenableBuilder<BookmarkTab>(
@@ -52,6 +44,5 @@ class BookmarkTabChips extends StatelessWidget {
     BookmarkTab.ayahs => c.ayahs,
     BookmarkTab.surahs => c.surahs,
     BookmarkTab.favorites => c.favorites,
-    BookmarkTab.notes => c.notes,
   };
 }

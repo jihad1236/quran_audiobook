@@ -27,4 +27,28 @@ class SurahModel extends SurahEntity {
         description: (j['name_translation'] as String?) ?? '',
         isFeatured: bundled?.isFeatured ?? false,
       );
+
+  factory SurahModel.fromJson(Map<String, dynamic> j) => SurahModel(
+    id: j['id'] as int,
+    nameArabic: j['ar'] as String,
+    nameEnglish: j['en'] as String,
+    nameBangla: j['bn'] as String,
+    revelationType: j['rev'] == 'madani'
+        ? RevelationType.madani
+        : RevelationType.makki,
+    totalAyat: j['total'] as int,
+    description: (j['desc'] as String?) ?? '',
+    isFeatured: (j['featured'] as bool?) ?? false,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'ar': nameArabic,
+    'en': nameEnglish,
+    'bn': nameBangla,
+    'rev': revelationType.name,
+    'total': totalAyat,
+    'desc': description,
+    'featured': isFeatured,
+  };
 }

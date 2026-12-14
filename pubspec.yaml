@@ -46,6 +46,10 @@ dependencies:
   dartz: ^0.10.1
   shared_preferences: ^2.5.6
   iconsax: ^0.0.8
+  connectivity_plus: ^7.3.2
+  sembast: ^3.10.2
+  sembast_web: ^2.4.7
+  path: ^1.9.1
 
 
 dev_dependencies:
@@ -66,7 +70,7 @@ flutter_launcher_icons:
   android: "launcher_icon"
   ios: false
   image_path: "assets/logo/app_logo.png"
-  adaptive_icon_background: "#042419"
+  adaptive_icon_background: "#F4FBF7"
   adaptive_icon_foreground: "assets/logo/app_logo.png"
   min_sdk_android: 21
   web:
@@ -93,6 +97,7 @@ flutter:
 
   assets:
     - assets/vectors/
+    - assets/icons/
     - assets/backgrouds/
     - assets/logo/
 

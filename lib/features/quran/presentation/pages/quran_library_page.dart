@@ -15,6 +15,8 @@ import '../../../audio_player/presentation/pages/audio_player_page.dart';
 import '../../../downloads/presentation/bloc/downloads/downloads_bloc.dart';
 import '../../domain/entities/surah_entity.dart';
 import '../bloc/quran_library/quran_library_bloc.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 class QuranLibraryPage extends StatefulWidget {
   const QuranLibraryPage({super.key});
@@ -68,13 +70,8 @@ class _QuranLibraryPageState extends State<QuranLibraryPage> {
                       children: [
                         const Expanded(child: _GradientTitle('Quran')),
                         _CircleButton(
-                          icon: Icons.search_rounded,
+                          icon: AppIcons.search,
                           onTap: () => context.push(RouteNames.search),
-                        ),
-                        const SizedBox(width: 12),
-                        _CircleButton(
-                          icon: Icons.tune_rounded,
-                          onTap: () => _showSearch.value = !_showSearch.value,
                         ),
                       ],
                     ),
@@ -183,7 +180,7 @@ class _SurahSliver extends StatelessWidget {
         if (surahs.isEmpty) {
           return const SliverToBoxAdapter(
             child: EmptyStateWidget(
-              icon: Icons.menu_book_rounded,
+              icon: AppIcons.quran,
               title: 'No Surahs found',
               subtitle: 'Try a different search or filter.',
             ),
@@ -291,7 +288,7 @@ class _GradientTitle extends StatelessWidget {
 
 class _CircleButton extends StatelessWidget {
   const _CircleButton({required this.icon, required this.onTap});
-  final IconData icon;
+  final Object icon;
   final VoidCallback onTap;
 
   @override
@@ -312,7 +309,7 @@ class _CircleButton extends StatelessWidget {
         child: SizedBox(
           width: 42,
           height: 42,
-          child: Icon(
+          child: AppIcon(
             icon,
             size: 22,
             color: isDark ? Colors.white : AppColors.primaryDark,

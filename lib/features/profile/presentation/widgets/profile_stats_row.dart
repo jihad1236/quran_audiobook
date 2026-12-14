@@ -5,6 +5,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../goals/presentation/bloc/goals_cubit.dart';
 import 'profile_decoration.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 /// Streak / ayat / listening stats; rebuilds only when these numbers change.
 class ProfileStatsRow extends StatelessWidget {
@@ -23,7 +25,7 @@ class ProfileStatsRow extends StatelessWidget {
             AppColors.primary,
           ),
           const SizedBox(width: 12),
-          _Stat(Icons.menu_book, '${v.$2}', 'Surahs', AppColors.primary),
+          _Stat(AppIcons.quran, '${v.$2}', 'Surahs', AppColors.primary),
           const SizedBox(width: 12),
           _Stat(
             Icons.headphones_rounded,
@@ -40,7 +42,7 @@ class ProfileStatsRow extends StatelessWidget {
 class _Stat extends StatelessWidget {
   const _Stat(this.icon, this.value, this.label, this.iconColor);
 
-  final IconData icon;
+  final Object icon;
   final String value;
   final String label;
   final Color iconColor;
@@ -54,7 +56,7 @@ class _Stat extends StatelessWidget {
         decoration: profileCardDecoration(context, 20),
         child: Column(
           children: [
-            Icon(icon, color: iconColor, size: 22),
+            AppIcon(icon, color: iconColor, size: 22),
             const SizedBox(height: 8),
             Text(
               value,

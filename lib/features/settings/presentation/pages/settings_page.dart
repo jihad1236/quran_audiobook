@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/reminders/reminder_service.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
@@ -9,6 +10,8 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/shared/widgets/responsive_center.dart';
 import '../../../surah/presentation/widgets/reading_settings_sheet.dart';
 import '../bloc/settings_cubit.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -80,7 +83,10 @@ class _Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: Text('Quran Audiobook · v1.0.0', style: AppTextStyles.caption(context)),
+    child: Text(
+      'Quran Audiobook · v1.0.0',
+      style: AppTextStyles.caption(context),
+    ),
   );
 }
 
@@ -171,7 +177,10 @@ class _RemindersSection extends StatelessWidget {
       builder: (context, on) => _Row(
         'Daily reading reminder',
         switchValue: on,
-        onSwitch: context.read<SettingsCubit>().toggleDailyReminder,
+        onSwitch: (v) {
+          context.read<SettingsCubit>().toggleDailyReminder(v);
+          if (v) context.read<ReminderService>().showEnabledPreview();
+        },
         last: true,
       ),
     ),
@@ -269,8 +278,8 @@ class _AccountCard extends StatelessWidget {
                   color: AppColors.glass,
                   border: Border.all(color: Colors.white38, width: 2),
                 ),
-                child: const Icon(
-                  Icons.person_rounded,
+                child: const AppIcon(
+                  AppIcons.profile,
                   color: Colors.white,
                   size: 28,
                 ),
@@ -324,15 +333,12 @@ class _Label extends StatelessWidget {
 }
 
 class _Panel extends StatelessWidget {
-  const _Panel({required this.child, this.padding = EdgeInsets.zero});
+  const _Panel({required this.child});
   final Widget child;
-  final EdgeInsets padding;
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: padding,
       decoration: BoxDecoration(
         color: isDark ? AppColors.glass : Colors.white,
         borderRadius: BorderRadius.circular(24),

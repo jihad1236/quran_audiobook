@@ -4,9 +4,9 @@ import 'package:equatable/equatable.dart';
 class LibraryPrefsEntity extends Equatable {
   const LibraryPrefsEntity({required this.favorites, required this.recents});
 
-  /// What a fresh install shows.
+  /// What a fresh install shows: no favourites until the user adds some.
   static const defaults = LibraryPrefsEntity(
-    favorites: {1, 18, 36, 55, 67, 112},
+    favorites: {},
     recents: [1, 55, 18],
   );
 

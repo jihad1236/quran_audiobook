@@ -1,5 +1,7 @@
 import 'package:get_it/get_it.dart';
 
+import '../../core/storage/document_store.dart';
+
 import 'modules/audio_player_module.dart';
 import 'modules/bookmarks_module.dart';
 import 'modules/core_module.dart';
@@ -25,8 +27,8 @@ final GetIt sl = GetIt.instance;
 
 /// Registration order: external -> core -> data sources -> repositories ->
 /// use cases -> blocs. Each module keeps that order internally.
-Future<void> configureDependencies() async {
-  await registerCoreModule(sl);
+Future<void> configureDependencies({DocumentStore? documentStore}) async {
+  await registerCoreModule(sl, documentStore: documentStore);
   registerQuranModule(sl);
   registerSettingsModule(sl);
   registerAudioPlayerModule(sl);

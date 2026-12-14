@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_backgrounds.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 /// Whether the router has a page to go back to (false outside a router).
 bool canGoBack(BuildContext context) =>
@@ -404,7 +406,7 @@ class SubmitSearch extends StatelessWidget {
           border: border,
           enabledBorder: border,
           focusedBorder: border,
-          prefixIcon: const Icon(Icons.search_rounded, color: AppColors.green),
+          prefixIcon: const AppIcon(AppIcons.search, color: AppColors.green),
           contentPadding: const EdgeInsets.symmetric(vertical: 16),
         ),
       ),

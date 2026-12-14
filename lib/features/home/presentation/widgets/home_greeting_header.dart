@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 class HomeGreetingHeader extends StatelessWidget {
   const HomeGreetingHeader({super.key});
@@ -84,20 +86,9 @@ class HomeGreetingHeader extends StatelessWidget {
               ),
             ),
             _CircleButton(
-              icon: Icons.search_rounded,
+              icon: AppIcons.search,
               tooltip: 'Search Quran',
               onTap: () => context.push(RouteNames.search),
-            ),
-            const SizedBox(width: 8),
-            _CircleButton(
-              icon: Icons.notifications_none_rounded,
-              tooltip: 'Reminders',
-              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Daily Quran reminder is active for 6:00 AM.'),
-                ),
-              ),
-              dot: true,
             ),
           ],
         ),
@@ -149,7 +140,7 @@ class _CircleButton extends StatelessWidget {
     this.dot = false,
   });
 
-  final IconData icon;
+  final Object icon;
   final String tooltip;
   final VoidCallback onTap;
   final bool dot;
@@ -184,7 +175,7 @@ class _CircleButton extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Icon(
+                AppIcon(
                   icon,
                   size: 22,
                   color: isDark ? AppColors.softGold : AppColors.primaryDark,

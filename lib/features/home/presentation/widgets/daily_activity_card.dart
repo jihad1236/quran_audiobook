@@ -5,6 +5,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/shared/widgets/app_card.dart';
 import '../../../goals/presentation/bloc/goals_cubit.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/shared/widgets/app_icon.dart';
 
 class DailyActivityCard extends StatelessWidget {
   const DailyActivityCard({super.key});
@@ -17,7 +19,7 @@ class DailyActivityCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
         child: Row(
           children: [
-            _stat(context, '${v.$1}', 'Ayat Today', Icons.menu_book_rounded),
+            _stat(context, '${v.$1}', 'Ayat Today', AppIcons.quran),
             _divider(),
             _stat(context, '${v.$2}m', 'Listened', Icons.headphones_rounded),
             _divider(),
@@ -39,27 +41,22 @@ class DailyActivityCard extends StatelessWidget {
     color: AppColors.muted.withValues(alpha: 0.25),
   );
 
-  Widget _stat(
-    BuildContext context,
-    String value,
-    String label,
-    IconData icon,
-  ) {
+  Widget _stat(BuildContext context, String value, String label, Object icon) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Expanded(
       child: Column(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 50,
+            height: 50,
             decoration: BoxDecoration(
               color: isDark ? AppColors.glass : AppColors.mint,
               shape: BoxShape.circle,
             ),
-            child: Icon(
+            child: AppIcon(
               icon,
               color: isDark ? AppColors.softGold : AppColors.primary,
-              size: 18,
+              size: 28,
             ),
           ),
           const SizedBox(height: 8),

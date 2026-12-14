@@ -40,44 +40,44 @@ class GoalsLocalDataSourceImpl implements GoalsLocalDataSource {
     jsonEncode(GoalsSnapshotModel.fromEntity(snapshot).toJson()),
   );
 
-  /// First-launch content.
+  /// First-launch content: targets only, no progress yet.
   static const GoalsSnapshotModel defaultGoals = GoalsSnapshotModel(
     goals: [
       DailyGoalEntity(
         id: 'goal_ayat',
         title: 'Read 15 Ayat Daily',
         targetValue: 15,
-        currentValue: 11,
+        currentValue: 0,
         unit: 'Ayat',
-        streakDays: 9,
+        streakDays: 0,
       ),
       DailyGoalEntity(
         id: 'goal_listen',
         title: 'Listen 20 Minutes',
         targetValue: 20,
-        currentValue: 14,
+        currentValue: 0,
         unit: 'min',
-        streakDays: 9,
+        streakDays: 0,
       ),
       DailyGoalEntity(
         id: 'goal_memo',
         title: 'Memorize 5 Ayat',
         targetValue: 5,
-        currentValue: 4,
+        currentValue: 0,
         unit: 'Ayat',
-        streakDays: 5,
+        streakDays: 0,
       ),
     ],
     readingProgress: ReadingProgressEntity(
       surahId: 1,
       surahName: 'Al-Fatihah',
-      ayatNumber: 5,
+      ayatNumber: 1,
       totalAyatInSurah: 7,
-      lastAudioPositionSeconds: 4,
+      lastAudioPositionSeconds: 0,
       reciterName: 'Mishary Rashid Alafasy',
     ),
-    ayatReadToday: 11,
-    listeningMinutesToday: 14,
-    streakDays: 9,
+    ayatReadToday: 0,
+    listeningMinutesToday: 0,
+    streakDays: 0,
   );
 }

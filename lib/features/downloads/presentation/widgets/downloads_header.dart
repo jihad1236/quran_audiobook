@@ -16,17 +16,14 @@ class DownloadsHeader extends StatelessWidget {
       children: [
         SizedBox(
           width: 40,
-          child: canPop
-              ? _CircleBackButton(onTap: () => context.pop())
-              : null,
+          child: canPop ? _CircleBackButton(onTap: () => context.pop()) : null,
         ),
         Expanded(
           child: Text(
             'Downloads',
             textAlign: TextAlign.center,
-            style: AppTextStyles.headingMedium(
-              context,
-            ).copyWith(fontSize: 22, fontWeight: FontWeight.w700),
+            style: AppTextStyles.headingMedium(context)
+                .copyWith(fontSize: 22, fontWeight: FontWeight.w700),
           ),
         ),
         const SizedBox(width: 40),

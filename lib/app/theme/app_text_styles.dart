@@ -49,9 +49,7 @@ class AppTextStyles {
     String fontFamily = 'Amiri Quran',
     Color? color,
   }) {
-    final base = fontFamily == 'Scheherazade New'
-        ? _scheherazade
-        : _amiriQuran;
+    final base = fontFamily == 'Scheherazade New' ? _scheherazade : _amiriQuran;
     return base.copyWith(fontSize: fontSize, height: 2.0, color: color);
   }
 

@@ -8,4 +8,11 @@ abstract final class StorageKeys {
   static const favoriteSurahs = 'favorite_surahs_v1';
   static const recentSurahs = 'recent_surahs_v1';
   static const player = 'player_v1';
+  static const reminderShown = 'reminder_shown_v1';
+
+  static const quranCacheSurahs = 'quran_surahs';
+  static const quranCacheAyats = 'quran_ayats';
+  static const quranCacheReciters = 'quran_reciters';
+  static const quranCacheAudioUrls = 'quran_audio_urls';
+  static const quranCacheMeta = 'quran_meta';
 }

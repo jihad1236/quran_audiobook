@@ -52,18 +52,16 @@ class DownloadsReciterCard extends StatelessWidget {
                   children: [
                     Text(
                       'DOWNLOADING FOR',
-                      style: AppTextStyles.caption(
-                        context,
-                      ).copyWith(letterSpacing: 1.4, fontSize: 11),
+                      style: AppTextStyles.caption(context)
+                          .copyWith(letterSpacing: 1.4, fontSize: 11),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.headingSmall(
-                        context,
-                      ).copyWith(fontSize: 17),
+                      style: AppTextStyles.headingSmall(context)
+                          .copyWith(fontSize: 17),
                     ),
                   ],
                 ),

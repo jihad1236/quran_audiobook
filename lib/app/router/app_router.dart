@@ -39,37 +39,51 @@ import '../../features/surah/presentation/bloc/ayat_insights_cubit.dart';
 import '../../features/surah/presentation/bloc/surah_reader_cubit.dart';
 import '../../features/surah/presentation/pages/surah_reader_page.dart';
 import '../shell/app_shell.dart';
+import '../../features/onboarding/presentation/bloc/onboarding_cubit.dart';
+import '../../features/splash/presentation/bloc/splash_cubit.dart';
+import 'app_transitions.dart';
+import 'route_guards.dart';
 import 'route_names.dart';
 
-final GlobalKey<NavigatorState> _rootKey = GlobalKey<NavigatorState>(
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
 );
 
-/// Slide-up transition used for the full-screen player.
-CustomTransitionPage<void> _slideUp(GoRouterState state, Widget child) =>
-    CustomTransitionPage<void>(
-      key: state.pageKey,
-      child: child,
-      transitionDuration: const Duration(milliseconds: 280),
-      transitionsBuilder: (context, animation, _, child) => SlideTransition(
-        position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(
-          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-        ),
-        child: child,
-      ),
-    );
-
-GoRouter createAppRouter() => GoRouter(
-  navigatorKey: _rootKey,
+GoRouter createAppRouter({
+  required bool Function() isOnboardingCompleted,
+}) => GoRouter(
+  navigatorKey: rootNavigatorKey,
   initialLocation: RouteNames.splash,
+  redirect: (_, state) =>
+      onboardingGuard(state, isOnboardingCompleted: isOnboardingCompleted),
   routes: [
-    GoRoute(path: RouteNames.splash, builder: (_, _) => const SplashPage()),
+    GoRoute(
+      path: RouteNames.splash,
+      pageBuilder: (_, state) => fadePage(
+        state,
+        BlocProvider(
+          create: (_) => sl<SplashCubit>()..start(),
+          child: const SplashPage(),
+        ),
+      ),
+    ),
     GoRoute(
       path: RouteNames.onboarding,
-      builder: (_, _) => const OnboardingPage(),
+      pageBuilder: (_, state) => fadePage(
+        state,
+        BlocProvider(
+          create: (_) => sl<OnboardingCubit>(),
+          child: const OnboardingPage(),
+        ),
+      ),
     ),
-    StatefulShellRoute.indexedStack(
+    StatefulShellRoute(
       builder: (_, _, shell) => AppShell(navigationShell: shell),
+      navigatorContainerBuilder: (_, shell, children) =>
+          AnimatedBranchContainer(
+            currentIndex: shell.currentIndex,
+            children: children,
+          ),
       branches: [
         StatefulShellBranch(
           routes: [
@@ -121,7 +135,7 @@ GoRouter createAppRouter() => GoRouter(
     ),
     GoRoute(
       path: RouteNames.surahPattern,
-      parentNavigatorKey: _rootKey,
+      parentNavigatorKey: rootNavigatorKey,
       builder: (context, state) {
         // `extra` is lost on web refresh / deep links: resolve by id instead.
         final surah =
@@ -138,12 +152,12 @@ GoRouter createAppRouter() => GoRouter(
     ),
     GoRoute(
       path: RouteNames.player,
-      parentNavigatorKey: _rootKey,
-      pageBuilder: (_, state) => _slideUp(state, const AudioPlayerPage()),
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (_, state) => slideUpPage(state, const AudioPlayerPage()),
     ),
     GoRoute(
       path: RouteNames.search,
-      parentNavigatorKey: _rootKey,
+      parentNavigatorKey: rootNavigatorKey,
       builder: (_, _) => BlocProvider(
         create: (_) => sl<SearchBloc>(),
         child: const SearchPage(),
@@ -151,27 +165,27 @@ GoRouter createAppRouter() => GoRouter(
     ),
     GoRoute(
       path: RouteNames.downloads,
-      parentNavigatorKey: _rootKey,
+      parentNavigatorKey: rootNavigatorKey,
       builder: (_, _) => const DownloadsPage(),
     ),
     GoRoute(
       path: RouteNames.memorization,
-      parentNavigatorKey: _rootKey,
+      parentNavigatorKey: rootNavigatorKey,
       builder: (_, _) => const MemorizationPage(),
     ),
     GoRoute(
       path: RouteNames.progress,
-      parentNavigatorKey: _rootKey,
+      parentNavigatorKey: rootNavigatorKey,
       builder: (_, _) => const PagesProgressPage(),
     ),
     GoRoute(
       path: RouteNames.settings,
-      parentNavigatorKey: _rootKey,
+      parentNavigatorKey: rootNavigatorKey,
       builder: (_, _) => const SettingsPage(),
     ),
     GoRoute(
       path: RouteNames.prayer,
-      parentNavigatorKey: _rootKey,
+      parentNavigatorKey: rootNavigatorKey,
       builder: (_, _) => BlocProvider(
         create: (_) => sl<PrayerCubit>(),
         child: const PrayerPage(),
@@ -179,7 +193,7 @@ GoRouter createAppRouter() => GoRouter(
     ),
     GoRoute(
       path: RouteNames.ramadan,
-      parentNavigatorKey: _rootKey,
+      parentNavigatorKey: rootNavigatorKey,
       builder: (_, state) => BlocProvider(
         create: (_) => sl<RamadanCubit>(),
         child: RamadanPage(
@@ -191,7 +205,7 @@ GoRouter createAppRouter() => GoRouter(
     ),
     GoRoute(
       path: RouteNames.zakat,
-      parentNavigatorKey: _rootKey,
+      parentNavigatorKey: rootNavigatorKey,
       builder: (_, _) => BlocProvider(
         create: (_) => sl<ZakatCubit>(),
         child: const ZakatPage(),
@@ -199,7 +213,7 @@ GoRouter createAppRouter() => GoRouter(
     ),
     GoRoute(
       path: RouteNames.hadith,
-      parentNavigatorKey: _rootKey,
+      parentNavigatorKey: rootNavigatorKey,
       builder: (_, _) => BlocProvider(
         create: (_) => sl<HadithCubit>(),
         child: const HadithPage(),
@@ -207,13 +221,13 @@ GoRouter createAppRouter() => GoRouter(
     ),
     GoRoute(
       path: RouteNames.duas,
-      parentNavigatorKey: _rootKey,
+      parentNavigatorKey: rootNavigatorKey,
       builder: (_, _) =>
           BlocProvider(create: (_) => sl<DuaCubit>(), child: const DuasPage()),
     ),
     GoRoute(
       path: RouteNames.names,
-      parentNavigatorKey: _rootKey,
+      parentNavigatorKey: rootNavigatorKey,
       builder: (_, _) => BlocProvider(
         create: (_) => sl<AsmaCubit>(),
         child: const NamesPage(),

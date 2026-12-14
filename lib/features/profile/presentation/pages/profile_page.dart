@@ -7,7 +7,6 @@ import '../widgets/daily_goal_card.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_menu.dart';
 import '../widgets/profile_stats_row.dart';
-import '../widgets/share_app_button.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -49,8 +48,6 @@ class _ProfileBody extends StatelessWidget {
               DailyGoalCard(),
               SizedBox(height: 22),
               ProfileMenu(),
-              SizedBox(height: 16),
-              ShareAppButton(),
             ],
           ),
         ),

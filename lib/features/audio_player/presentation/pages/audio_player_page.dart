@@ -145,7 +145,6 @@ class _PlayerBody extends StatelessWidget {
                 const SizedBox(height: 20),
                 const _ActionTiles(),
                 const SizedBox(height: 16),
-                const _ModePills(),
               ],
             ),
           ),
@@ -164,17 +163,21 @@ class _Artwork extends StatelessWidget {
     return BlocSelector<
       AudioPlayerBloc,
       AudioPlayerState,
-      ({String arabic, int id})
+      ({String arabic, int id, int? ayah, String text})
     >(
       selector: (s) => (
         arabic: s.currentSurah?.nameArabic ?? '',
         id: s.currentSurah?.id ?? 0,
+        ayah: s.currentAyat?.ayatNumber,
+        text: s.currentAyat?.arabicText ?? '',
       ),
       builder: (context, v) => RepaintBoundary(
         child: PlayerArtwork(
           size: size,
           arabicName: v.arabic,
           surahNumber: v.id,
+          ayahNumber: v.ayah,
+          ayahText: v.text,
         ),
       ),
     );
@@ -299,11 +302,7 @@ class _PlayPauseButton extends StatelessWidget {
   static const _halo = BoxDecoration(
     shape: BoxShape.circle,
     boxShadow: [
-      BoxShadow(
-        color: Color(0x451FA86B),
-        blurRadius: 28,
-        spreadRadius: 2,
-      ),
+      BoxShadow(color: Color(0x451FA86B), blurRadius: 28, spreadRadius: 2),
     ],
   );
 
@@ -324,9 +323,9 @@ class _PlayPauseButton extends StatelessWidget {
           ),
           child: InkWell(
             customBorder: const CircleBorder(),
-            onTap: () => context
-                .read<AudioPlayerBloc>()
-                .add(const TogglePlayPauseEvent()),
+            onTap: () => context.read<AudioPlayerBloc>().add(
+              const TogglePlayPauseEvent(),
+            ),
             child: SizedBox(
               width: 76,
               height: 76,
@@ -406,35 +405,6 @@ class _ActionTiles extends StatelessWidget {
           onTap: () => showPlaybackModeSheet(context),
         ),
       ],
-    );
-  }
-}
-
-class _ModePills extends StatelessWidget {
-  const _ModePills();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
-      child: BlocSelector<AudioPlayerBloc, AudioPlayerState, PlaybackMode>(
-        selector: (s) => s.mode,
-        builder: (context, mode) => ListView(
-          scrollDirection: Axis.horizontal,
-          children: [
-            for (final m in PlaybackMode.values)
-              _ModePill(
-                label: _modeLabel(m),
-                selected: mode == m,
-                onTap: () => m == PlaybackMode.memorization
-                    ? showMemorizationSheet(context)
-                    : context.read<AudioPlayerBloc>().add(
-                        ChangePlaybackModeEvent(m),
-                      ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }
