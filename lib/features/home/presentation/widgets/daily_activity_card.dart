@@ -47,8 +47,8 @@ class DailyActivityCard extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 50,
+            height: 50,
             decoration: BoxDecoration(
               color: isDark ? AppColors.glass : AppColors.mint,
               shape: BoxShape.circle,
@@ -56,7 +56,7 @@ class DailyActivityCard extends StatelessWidget {
             child: AppIcon(
               icon,
               color: isDark ? AppColors.softGold : AppColors.primary,
-              size: 24,
+              size: 28,
             ),
           ),
           const SizedBox(height: 8),
