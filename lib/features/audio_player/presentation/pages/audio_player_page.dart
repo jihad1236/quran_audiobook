@@ -163,17 +163,21 @@ class _Artwork extends StatelessWidget {
     return BlocSelector<
       AudioPlayerBloc,
       AudioPlayerState,
-      ({String arabic, int id})
+      ({String arabic, int id, int? ayah, String text})
     >(
       selector: (s) => (
         arabic: s.currentSurah?.nameArabic ?? '',
         id: s.currentSurah?.id ?? 0,
+        ayah: s.currentAyat?.ayatNumber,
+        text: s.currentAyat?.arabicText ?? '',
       ),
       builder: (context, v) => RepaintBoundary(
         child: PlayerArtwork(
           size: size,
           arabicName: v.arabic,
           surahNumber: v.id,
+          ayahNumber: v.ayah,
+          ayahText: v.text,
         ),
       ),
     );
