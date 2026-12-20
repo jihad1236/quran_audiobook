@@ -5,6 +5,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/shared/widgets/quran_ayat_card.dart';
+import '../../../../core/shared/widgets/app_shimmer.dart';
 import '../../../../core/shared/widgets/responsive_center.dart';
 import '../../../audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
 import '../../../bookmarks/presentation/bloc/bookmarks/bookmarks_bloc.dart';
@@ -113,7 +114,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                           onRetry: () =>
                               context.read<SurahReaderCubit>().load(surah.id),
                         ),
-                        _ => const Center(child: CircularProgressIndicator()),
+                        _ => const ShimmerAyatListSkeleton(),
                       },
                     ),
                   ),

@@ -78,7 +78,9 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
   final SavePlayerPreferences _savePreferences;
   final List<StreamSubscription<dynamic>> _subs = [];
   Timer? _sleepTimer;
+  int? _sleepTimerEndEpochMs;
   int _lastTickSecond = -1;
+  int _pendingRestorePosition = 0;
 
   /// True when the engine holds the current Ayat and can simply resume.
   bool _loaded = false;
@@ -99,6 +101,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     result.fold((failure) => emit(state.copyWith(error: failure.message)), (
       initial,
     ) {
+      _pendingRestorePosition = initial.positionSeconds;
       emit(
         state.copyWith(
           currentSurah: initial.surah,
@@ -107,9 +110,17 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
           reciters: initial.reciters,
           selectedReciter: initial.reciter,
           speed: initial.speed,
+          mode: initial.mode,
+          memStartAyat: initial.memStartAyat,
+          memEndAyat: initial.memEndAyat,
+          memRepeatPerAyat: initial.memRepeatPerAyat,
+          positionSeconds: initial.positionSeconds,
         ),
       );
       _safe(() => _engine.setSpeed(initial.speed));
+      if (initial.sleepTimerMinutes != null) {
+        add(SetSleepTimerEvent(initial.sleepTimerMinutes));
+      }
     });
   }
 
@@ -129,6 +140,12 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
           speed: state.speed,
           surahId: surah?.id,
           ayatNumber: state.currentAyat?.ayatNumber ?? 1,
+          mode: state.mode,
+          memStartAyat: state.memStartAyat,
+          memEndAyat: state.memEndAyat,
+          memRepeatPerAyat: state.memRepeatPerAyat,
+          positionSeconds: state.positionSeconds,
+          sleepTimerEndEpochMs: _sleepTimerEndEpochMs,
         ),
       ),
     );
@@ -184,7 +201,14 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
       }
       if (token != _token) return;
       _loaded = true;
-      emit(state.copyWith(isLoading: false));
+      final resumePos = _pendingRestorePosition;
+      _pendingRestorePosition = 0;
+      if (resumePos > 0) {
+        await _safe(() => _engine.seek(Duration(seconds: resumePos)));
+        emit(state.copyWith(isLoading: false, positionSeconds: resumePos));
+      } else {
+        emit(state.copyWith(isLoading: false));
+      }
       _persist();
     } catch (_) {
       if (token != _token) return;
@@ -201,6 +225,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     _token++;
     await _safe(_engine.pause);
     emit(state.copyWith(isPlaying: false, isLoading: false));
+    _persist();
   }
 
   Future<void> _stopAtEnd(Emitter<AudioPlayerState> emit) async {
@@ -218,6 +243,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
   ) async {
     final ayats = await _loadAyats(event.surah.id, _reciterId, emit);
     if (ayats == null) return;
+    _pendingRestorePosition = 0;
     final idx = (event.startAyatNumber - 1).clamp(0, _maxIndex(ayats));
     emit(
       state.copyWith(
@@ -241,6 +267,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     if (ayats == null) return;
     final idx = (event.ayatNumber - 1).clamp(0, _maxIndex(ayats));
     final isSameAyat = sameSurah && state.currentAyatIndex == idx;
+    if (!isSameAyat) _pendingRestorePosition = 0;
 
     if (isSameAyat && state.isPlaying) {
       await _pause(emit);
@@ -288,6 +315,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
   Future<void> _goTo(int index, Emitter<AudioPlayerState> emit) async {
     final wasPlaying = state.isPlaying;
     _loaded = false;
+    _pendingRestorePosition = 0;
     emit(
       state.copyWith(
         currentAyatIndex: index,
@@ -343,8 +371,10 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
   ) async {
     final target = event.seconds.clamp(0, state.currentAyatDuration);
     _lastTickSecond = target;
+    _pendingRestorePosition = _loaded ? 0 : target;
     emit(state.copyWith(positionSeconds: target));
     if (_loaded) await _safe(() => _engine.seek(Duration(seconds: target)));
+    _persist();
   }
 
   void _onPosition(_PositionEvent event, Emitter<AudioPlayerState> emit) {
@@ -371,6 +401,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     Emitter<AudioPlayerState> emit,
   ) {
     emit(state.copyWith(mode: event.mode, memCurrentRepeat: 1));
+    _persist();
   }
 
   void _onConfigureMemorization(
@@ -386,6 +417,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
         memCurrentRepeat: 1,
       ),
     );
+    _persist();
   }
 
   Future<void> _onSelectReciter(
@@ -433,10 +465,15 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
   ) {
     _sleepTimer?.cancel();
     if (event.minutes == null) {
+      _sleepTimerEndEpochMs = null;
       emit(state.copyWith(clearSleepTimer: true));
+      _persist();
       return;
     }
+    _sleepTimerEndEpochMs =
+        DateTime.now().millisecondsSinceEpoch + event.minutes! * 60000;
     emit(state.copyWith(sleepTimerMinutes: event.minutes));
+    _persist();
     _sleepTimer = Timer(Duration(minutes: event.minutes!), () {
       if (!isClosed && state.isPlaying) {
         add(const TogglePlayPauseEvent());

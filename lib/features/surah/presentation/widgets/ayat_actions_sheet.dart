@@ -6,6 +6,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/shared/widgets/app_bottom_sheet.dart';
+import '../../../../core/shared/widgets/app_shimmer.dart';
 import '../../../quran/domain/entities/ayat_entity.dart';
 import '../../../quran/domain/entities/similar_verse_entity.dart';
 import '../../../quran/domain/entities/surah_entity.dart';
@@ -291,11 +292,10 @@ Widget _insightBody<T>(
       );
     case LoadStatus.initial:
     case LoadStatus.loading:
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(32),
-          child: CircularProgressIndicator(),
-        ),
+      return const ShimmerCardSkeleton(
+        lines: 4,
+        wrapInCard: false,
+        padding: EdgeInsets.all(20),
       );
   }
 }

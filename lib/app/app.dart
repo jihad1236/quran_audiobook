@@ -71,9 +71,36 @@ class _AppState extends State<App> {
   }
 
   Timer? _reminderTimer;
+  Timer? _listeningFlushTimer;
+  DateTime? _listeningSegmentStart;
+
+  void _startListeningTracker() {
+    _listeningSegmentStart ??= DateTime.now();
+    _listeningFlushTimer ??= Timer.periodic(
+      const Duration(seconds: 15),
+      (_) => _flushListeningSegment(keepRunning: true),
+    );
+  }
+
+  void _flushListeningSegment({required bool keepRunning}) {
+    final start = _listeningSegmentStart;
+    if (start != null) {
+      final now = DateTime.now();
+      final elapsed = now.difference(start).inSeconds;
+      _listeningSegmentStart = keepRunning ? now : null;
+      if (elapsed > 0) {
+        sl<GoalsCubit>().recordListeningSeconds(elapsed);
+      }
+    }
+    if (!keepRunning) {
+      _listeningFlushTimer?.cancel();
+      _listeningFlushTimer = null;
+    }
+  }
 
   @override
   void dispose() {
+    _flushListeningSegment(keepRunning: false);
     _reminderTimer?.cancel();
     _connectivity.close();
     _router.dispose();
@@ -101,34 +128,76 @@ class _AppState extends State<App> {
         BlocProvider.value(value: sl<GoalsCubit>()),
         BlocProvider(create: (_) => sl<SearchBloc>()),
       ],
-      child: BlocListener<AudioPlayerBloc, AudioPlayerState>(
-        // Whenever the user listens to any Surah/Ayat, automatically download
-        // the full Surah in the background into local storage and show it in
-        // the Downloads tab.
-        listenWhen: (p, c) =>
-            !kIsWeb &&
-            c.isPlaying &&
-            c.currentSurah != null &&
-            c.selectedReciter != null &&
-            (!p.isPlaying ||
-                p.currentSurah?.id != c.currentSurah?.id ||
-                p.selectedReciter?.id != c.selectedReciter?.id),
-        listener: (context, state) async {
-          final wifiOnly = context
-              .read<SettingsCubit>()
-              .state
-              .downloadOverWifiOnly;
-          final kind = await sl<NetworkInfo>().kind;
-          if (kind == ConnectionKind.none) return;
-          if (wifiOnly && kind == ConnectionKind.mobile) return;
-          if (!context.mounted) return;
-          final surah = state.currentSurah!;
-          final reciter = state.selectedReciter!;
-          final downloads = context.read<DownloadsBloc>();
-          if (downloads.state.find(surah.id, reciter.id) == null) {
-            downloads.add(StartDownloadEvent(surah, reciter));
-          }
-        },
+      child: MultiBlocListener(
+        listeners: [
+          // Whenever the user listens to any Surah/Ayat, automatically download
+          // the full Surah in the background into local storage and show it in
+          // the Downloads tab.
+          BlocListener<AudioPlayerBloc, AudioPlayerState>(
+            listenWhen: (p, c) =>
+                !kIsWeb &&
+                c.isPlaying &&
+                c.currentSurah != null &&
+                c.selectedReciter != null &&
+                (!p.isPlaying ||
+                    p.currentSurah?.id != c.currentSurah?.id ||
+                    p.selectedReciter?.id != c.selectedReciter?.id),
+            listener: (context, state) async {
+              final wifiOnly = context
+                  .read<SettingsCubit>()
+                  .state
+                  .downloadOverWifiOnly;
+              final kind = await sl<NetworkInfo>().kind;
+              if (kind == ConnectionKind.none) return;
+              if (wifiOnly && kind == ConnectionKind.mobile) return;
+              if (!context.mounted) return;
+              final surah = state.currentSurah!;
+              final reciter = state.selectedReciter!;
+              final downloads = context.read<DownloadsBloc>();
+              if (downloads.state.find(surah.id, reciter.id) == null) {
+                downloads.add(StartDownloadEvent(surah, reciter));
+              }
+            },
+          ),
+          // Track real listening time and persist daily/weekly stats & streaks.
+          BlocListener<AudioPlayerBloc, AudioPlayerState>(
+            listenWhen: (p, c) => p.isPlaying != c.isPlaying,
+            listener: (context, state) {
+              if (state.isPlaying) {
+                _startListeningTracker();
+              } else {
+                _flushListeningSegment(keepRunning: false);
+              }
+            },
+          ),
+          // Keep persisted reading/listening position in sync as ayats advance.
+          BlocListener<AudioPlayerBloc, AudioPlayerState>(
+            listenWhen: (p, c) =>
+                c.isPlaying &&
+                c.currentSurah != null &&
+                c.currentAyat != null &&
+                (!p.isPlaying ||
+                    p.currentSurah?.id != c.currentSurah?.id ||
+                    p.currentAyat?.ayatNumber != c.currentAyat?.ayatNumber),
+            listener: (context, state) {
+              final surah = state.currentSurah!;
+              final ayat = state.currentAyat!;
+              final goals = context.read<GoalsCubit>();
+              final rp = goals.state.readingProgress;
+              if (rp.surahId == surah.id && rp.ayatNumber == ayat.ayatNumber) {
+                return;
+              }
+              goals.updateReadingPosition(
+                surahId: surah.id,
+                surahName: surah.nameEnglish,
+                ayatNumber: ayat.ayatNumber,
+                totalAyatInSurah: surah.totalAyat,
+                reciterName: state.selectedReciter?.name,
+                lastAudioPositionSeconds: state.positionSeconds,
+              );
+            },
+          ),
+        ],
         child: BlocSelector<SettingsCubit, SettingsState, ThemeMode>(
           selector: (s) => s.themeMode,
           builder: (context, mode) => MaterialApp.router(

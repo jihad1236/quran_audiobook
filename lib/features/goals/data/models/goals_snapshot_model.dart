@@ -9,6 +9,9 @@ class GoalsSnapshotModel extends GoalsSnapshotEntity {
     required super.ayatReadToday,
     required super.listeningMinutesToday,
     required super.streakDays,
+    super.weeklyListeningMinutes = const {},
+    super.lastActiveDate,
+    super.listeningRemainderSeconds = 0,
   });
 
   factory GoalsSnapshotModel.fromEntity(GoalsSnapshotEntity e) =>
@@ -18,10 +21,23 @@ class GoalsSnapshotModel extends GoalsSnapshotEntity {
         ayatReadToday: e.ayatReadToday,
         listeningMinutesToday: e.listeningMinutesToday,
         streakDays: e.streakDays,
+        weeklyListeningMinutes: e.weeklyListeningMinutes,
+        lastActiveDate: e.lastActiveDate,
+        listeningRemainderSeconds: e.listeningRemainderSeconds,
       );
 
   factory GoalsSnapshotModel.fromJson(Map<String, dynamic> json) {
     final p = json['readingProgress'] as Map<String, dynamic>;
+    final rawWeekly = json['weeklyListeningMinutes'];
+    final weekly = <String, int>{};
+    if (rawWeekly is Map) {
+      for (final entry in rawWeekly.entries) {
+        final v = entry.value;
+        if (entry.key is String && v is num) {
+          weekly[entry.key as String] = v.toInt();
+        }
+      }
+    }
     return GoalsSnapshotModel(
       goals: (json['goals'] as List)
           .map((g) {
@@ -47,6 +63,10 @@ class GoalsSnapshotModel extends GoalsSnapshotEntity {
       ayatReadToday: json['ayatReadToday'] as int,
       listeningMinutesToday: json['listeningMinutesToday'] as int,
       streakDays: json['streakDays'] as int,
+      weeklyListeningMinutes: Map<String, int>.unmodifiable(weekly),
+      lastActiveDate: json['lastActiveDate'] as String?,
+      listeningRemainderSeconds:
+          (json['listeningRemainderSeconds'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -73,5 +93,8 @@ class GoalsSnapshotModel extends GoalsSnapshotEntity {
     'ayatReadToday': ayatReadToday,
     'listeningMinutesToday': listeningMinutesToday,
     'streakDays': streakDays,
+    'weeklyListeningMinutes': weeklyListeningMinutes,
+    'lastActiveDate': lastActiveDate,
+    'listeningRemainderSeconds': listeningRemainderSeconds,
   };
 }

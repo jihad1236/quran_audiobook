@@ -62,6 +62,14 @@ class LoadInitialPlayback implements UseCase<InitialPlayback, NoParams> {
       final index = ayats.isEmpty
           ? 0
           : (prefs.ayatNumber - 1).clamp(0, ayats.length - 1);
+      int? remainingSleepMinutes;
+      final sleepEnd = prefs.sleepTimerEndEpochMs;
+      if (sleepEnd != null) {
+        final remainingMs = sleepEnd - DateTime.now().millisecondsSinceEpoch;
+        if (remainingMs > 0) {
+          remainingSleepMinutes = (remainingMs / 60000).ceil();
+        }
+      }
       return InitialPlayback(
         reciters: reciters,
         reciter: reciter,
@@ -69,6 +77,12 @@ class LoadInitialPlayback implements UseCase<InitialPlayback, NoParams> {
         ayats: ayats,
         ayatIndex: index,
         speed: prefs.speed,
+        mode: prefs.mode,
+        memStartAyat: prefs.memStartAyat,
+        memEndAyat: prefs.memEndAyat,
+        memRepeatPerAyat: prefs.memRepeatPerAyat,
+        positionSeconds: prefs.positionSeconds,
+        sleepTimerMinutes: remainingSleepMinutes,
       );
     });
   }

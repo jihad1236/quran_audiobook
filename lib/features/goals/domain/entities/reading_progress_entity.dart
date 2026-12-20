@@ -21,6 +21,23 @@ class ReadingProgressEntity extends Equatable {
       ? 0
       : (ayatNumber / totalAyatInSurah).clamp(0.0, 1.0);
 
+  ReadingProgressEntity copyWith({
+    int? surahId,
+    String? surahName,
+    int? ayatNumber,
+    int? totalAyatInSurah,
+    int? lastAudioPositionSeconds,
+    String? reciterName,
+  }) => ReadingProgressEntity(
+    surahId: surahId ?? this.surahId,
+    surahName: surahName ?? this.surahName,
+    ayatNumber: ayatNumber ?? this.ayatNumber,
+    totalAyatInSurah: totalAyatInSurah ?? this.totalAyatInSurah,
+    lastAudioPositionSeconds:
+        lastAudioPositionSeconds ?? this.lastAudioPositionSeconds,
+    reciterName: reciterName ?? this.reciterName,
+  );
+
   @override
   List<Object?> get props => [
     surahId,

@@ -4,6 +4,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../error/exceptions.dart';
 import '../../error/failures.dart';
+import 'app_shimmer.dart';
 
 /// Loads a future once and shows spinner / error-with-retry / content.
 ///
@@ -75,16 +76,15 @@ String errorMessage(Object? e) {
   return 'Something went wrong. Check your connection.';
 }
 
-/// Centered spinner. Reusable by state-driven pages.
+/// Core-gradient shimmer placeholder. Reusable by state-driven pages.
 class AppLoadingView extends StatelessWidget {
   const AppLoadingView({super.key});
 
   @override
-  Widget build(BuildContext context) => const Center(
-    child: Padding(
-      padding: EdgeInsets.all(32),
-      child: CircularProgressIndicator(),
-    ),
+  Widget build(BuildContext context) => const ShimmerListSkeleton(
+    itemCount: 4,
+    shrinkWrap: true,
+    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
   );
 }
 

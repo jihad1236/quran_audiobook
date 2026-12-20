@@ -133,7 +133,7 @@ void main() {
   Future<void> settle() =>
       Future<void>.delayed(const Duration(milliseconds: 20));
 
-  test('init restores saved playback and speed', () async {
+  test('init restores saved playback, mode, memorization, position, and sleep timer', () async {
     when(() => load(any())).thenAnswer(
       (_) async => Right(
         InitialPlayback(
@@ -143,6 +143,12 @@ void main() {
           ayats: [_ayat(1), _ayat(2)],
           ayatIndex: 1,
           speed: 1.5,
+          mode: PlaybackMode.memorization,
+          memStartAyat: 2,
+          memEndAyat: 6,
+          memRepeatPerAyat: 5,
+          positionSeconds: 12,
+          sleepTimerMinutes: 10,
         ),
       ),
     );
@@ -152,6 +158,12 @@ void main() {
     expect(bloc.state.currentAyatIndex, 1);
     expect(bloc.state.speed, 1.5);
     expect(bloc.state.selectedReciter, _reciter);
+    expect(bloc.state.mode, PlaybackMode.memorization);
+    expect(bloc.state.memStartAyat, 2);
+    expect(bloc.state.memEndAyat, 6);
+    expect(bloc.state.memRepeatPerAyat, 5);
+    expect(bloc.state.positionSeconds, 12);
+    expect(bloc.state.sleepTimerMinutes, 10);
     expect(bloc.state.isPlaying, false);
     await bloc.close();
   });

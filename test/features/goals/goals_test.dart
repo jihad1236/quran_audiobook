@@ -59,9 +59,77 @@ void main() {
 
     test('initial state equals the loaded snapshot', () {
       final s = build().state;
-      expect(s.streakDays, 9);
-      expect(s.ayatReadToday, 11);
+      expect(s.streakDays, 0);
+      expect(s.ayatReadToday, 0);
       expect(s.readingProgress.surahId, 1);
+    });
+
+    test('recordListeningSeconds accumulates minutes, weekly history, and streak', () {
+      final now = DateTime(2026, 6, 15, 10, 0);
+      final cubit = GoalsCubit(
+        getGoals: get,
+        incrementGoal: inc,
+        updateReadingPosition: pos,
+        saveGoals: save,
+        clock: () => now,
+      );
+      cubit.recordListeningSeconds(40);
+      expect(cubit.state.listeningMinutesToday, 0);
+      expect(cubit.state.listeningRemainderSeconds, 40);
+      expect(cubit.state.streakDays, 1);
+
+      cubit.recordListeningSeconds(35);
+      expect(cubit.state.listeningMinutesToday, 1);
+      expect(cubit.state.listeningRemainderSeconds, 15);
+      expect(cubit.state.weeklyListeningMinutes['2026-06-15'], 1);
+      expect(
+        cubit.state.goals.firstWhere((g) => g.id == 'goal_listen').currentValue,
+        1,
+      );
+      verify(() => save(any())).called(2);
+    });
+
+    test('recordMemorizedAyats increments memorization goal and streak', () {
+      final cubit = GoalsCubit(
+        getGoals: get,
+        incrementGoal: inc,
+        updateReadingPosition: pos,
+        saveGoals: save,
+        clock: () => DateTime(2026, 6, 15),
+      );
+      cubit.recordMemorizedAyats(3);
+      expect(
+        cubit.state.goals.firstWhere((g) => g.id == 'goal_memo').currentValue,
+        3,
+      );
+      expect(cubit.state.streakDays, 1);
+      verify(() => save(any())).called(1);
+    });
+
+    test('daily rollover resets daily counters and preserves consecutive streak', () {
+      final yesterdaySnapshot = _seed.copyWith(
+        ayatReadToday: 10,
+        listeningMinutesToday: 15,
+        streakDays: 4,
+        lastActiveDate: '2026-06-14',
+        weeklyListeningMinutes: const {'2026-06-14': 15},
+      );
+      when(() => get()).thenReturn(Right(yesterdaySnapshot));
+      final cubit = GoalsCubit(
+        getGoals: get,
+        incrementGoal: inc,
+        updateReadingPosition: pos,
+        saveGoals: save,
+        clock: () => DateTime(2026, 6, 15),
+      );
+      expect(cubit.state.ayatReadToday, 0);
+      expect(cubit.state.listeningMinutesToday, 0);
+      expect(cubit.state.streakDays, 4);
+      expect(cubit.state.weeklyListeningMinutes['2026-06-14'], 15);
+
+      cubit.recordListeningSeconds(60);
+      expect(cubit.state.streakDays, 5);
+      expect(cubit.state.lastActiveDate, '2026-06-15');
     });
 
     blocTest<GoalsCubit, GoalsState>(
@@ -115,7 +183,7 @@ void main() {
           totalAyatInSurah: 286,
         ),
       );
-      expect(s.ayatReadToday, 12);
+      expect(s.ayatReadToday, 1);
       expect(s.readingProgress.surahId, 2);
       expect(s.readingProgress.reciterName, _seed.readingProgress.reciterName);
     });
@@ -129,7 +197,12 @@ void main() {
         repo.getGoals().getOrElse(() => _FakeSnapshot()).props,
         _seed.props,
       );
-      final GoalsSnapshotEntity changed = _seed.copyWith(streakDays: 10);
+      final GoalsSnapshotEntity changed = _seed.copyWith(
+        streakDays: 10,
+        lastActiveDate: '2026-06-15',
+        listeningRemainderSeconds: 42,
+        weeklyListeningMinutes: const {'2026-06-15': 12},
+      );
       await repo.saveGoals(changed);
       expect(storage.data.containsKey(StorageKeys.goals), isTrue);
       expect(

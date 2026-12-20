@@ -8,6 +8,7 @@ import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/shared/widgets/app_card.dart';
 import '../../../../core/shared/widgets/app_search_field.dart';
+import '../../../../core/shared/widgets/app_shimmer.dart';
 import '../../../../core/shared/widgets/empty_state_widget.dart';
 import '../../../../core/shared/widgets/responsive_center.dart';
 import '../../../audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
@@ -97,7 +98,7 @@ class _SearchResults extends StatelessWidget {
     return BlocBuilder<SearchBloc, SearchState>(
       builder: (context, state) {
         if (state.isLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const ShimmerListSkeleton(itemCount: 6);
         }
         if (state.query.trim().isEmpty) {
           return const EmptyStateWidget(
