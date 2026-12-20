@@ -11,6 +11,9 @@ class GoalsSnapshotEntity extends Equatable {
     required this.ayatReadToday,
     required this.listeningMinutesToday,
     required this.streakDays,
+    this.weeklyListeningMinutes = const {},
+    this.lastActiveDate,
+    this.listeningRemainderSeconds = 0,
   });
 
   final List<DailyGoalEntity> goals;
@@ -19,18 +22,36 @@ class GoalsSnapshotEntity extends Equatable {
   final int listeningMinutesToday;
   final int streakDays;
 
+  /// Persisted daily listening totals keyed by ISO date (`YYYY-MM-DD`).
+  final Map<String, int> weeklyListeningMinutes;
+
+  /// Last calendar day (`YYYY-MM-DD`) the user logged activity.
+  final String? lastActiveDate;
+
+  /// Sub-minute listening seconds carried across sessions until a full minute
+  /// is reached.
+  final int listeningRemainderSeconds;
+
   GoalsSnapshotEntity copyWith({
     List<DailyGoalEntity>? goals,
     ReadingProgressEntity? readingProgress,
     int? ayatReadToday,
     int? listeningMinutesToday,
     int? streakDays,
+    Map<String, int>? weeklyListeningMinutes,
+    String? lastActiveDate,
+    int? listeningRemainderSeconds,
   }) => GoalsSnapshotEntity(
     goals: goals ?? this.goals,
     readingProgress: readingProgress ?? this.readingProgress,
     ayatReadToday: ayatReadToday ?? this.ayatReadToday,
     listeningMinutesToday: listeningMinutesToday ?? this.listeningMinutesToday,
     streakDays: streakDays ?? this.streakDays,
+    weeklyListeningMinutes:
+        weeklyListeningMinutes ?? this.weeklyListeningMinutes,
+    lastActiveDate: lastActiveDate ?? this.lastActiveDate,
+    listeningRemainderSeconds:
+        listeningRemainderSeconds ?? this.listeningRemainderSeconds,
   );
 
   @override
@@ -40,5 +61,8 @@ class GoalsSnapshotEntity extends Equatable {
     ayatReadToday,
     listeningMinutesToday,
     streakDays,
+    weeklyListeningMinutes,
+    lastActiveDate,
+    listeningRemainderSeconds,
   ];
 }

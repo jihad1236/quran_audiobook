@@ -6,6 +6,7 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/shared/widgets/app_card.dart';
 import '../../../../core/shared/widgets/status_chip.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../goals/presentation/bloc/goals_cubit.dart';
 import '../../domain/entities/memorization_entity.dart';
 import '../bloc/memorization/memorization_bloc.dart';
 import 'memorization_status_color.dart';
@@ -58,6 +59,11 @@ class MemorizationRangeCard extends StatelessWidget {
                     context.read<MemorizationBloc>().add(
                       UpdateMemorizationStatusEvent(m.id, s),
                     );
+                    if (s == MemorizationStatus.memorized &&
+                        m.status != MemorizationStatus.memorized) {
+                      final count = (m.endAyat - m.startAyat + 1).clamp(1, 300);
+                      context.read<GoalsCubit>().recordMemorizedAyats(count);
+                    }
                   }
                 },
               ),

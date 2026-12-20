@@ -7,6 +7,7 @@ import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/shared/widgets/app_search_field.dart';
 import '../../../../core/shared/widgets/choice_chip_row.dart';
+import '../../../../core/shared/widgets/app_shimmer.dart';
 import '../../../../core/shared/widgets/empty_state_widget.dart';
 import '../../../../core/shared/widgets/responsive_center.dart';
 import '../../../../core/shared/widgets/surah_tile.dart';
@@ -170,9 +171,10 @@ class _SurahSliver extends StatelessWidget {
       builder: (context, state) {
         if (state.isLoading) {
           return const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.all(40),
-              child: Center(child: CircularProgressIndicator()),
+            child: ShimmerListSkeleton(
+              itemCount: 8,
+              shrinkWrap: true,
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             ),
           );
         }

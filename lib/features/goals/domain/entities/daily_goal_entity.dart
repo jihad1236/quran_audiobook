@@ -20,15 +20,18 @@ class DailyGoalEntity extends Equatable {
   double get progress =>
       targetValue == 0 ? 0 : (currentValue / targetValue).clamp(0.0, 1.0);
 
-  DailyGoalEntity copyWith({int? currentValue, int? targetValue}) =>
-      DailyGoalEntity(
-        id: id,
-        title: title,
-        targetValue: targetValue ?? this.targetValue,
-        currentValue: currentValue ?? this.currentValue,
-        unit: unit,
-        streakDays: streakDays,
-      );
+  DailyGoalEntity copyWith({
+    int? currentValue,
+    int? targetValue,
+    int? streakDays,
+  }) => DailyGoalEntity(
+    id: id,
+    title: title,
+    targetValue: targetValue ?? this.targetValue,
+    currentValue: currentValue ?? this.currentValue,
+    unit: unit,
+    streakDays: streakDays ?? this.streakDays,
+  );
 
   @override
   List<Object?> get props => [

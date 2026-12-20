@@ -6,8 +6,7 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/shared/widgets/app_card.dart';
 import '../../../goals/presentation/bloc/goals_cubit.dart';
 
-/// Weekly listening bars built from saved activity. Only today's minutes are
-/// recorded so far; other days stay empty until there is real data.
+/// Weekly listening bars built from persisted daily activity.
 class WeeklyChartCard extends StatelessWidget {
   const WeeklyChartCard({super.key});
 
@@ -15,11 +14,19 @@ class WeeklyChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final minutes = context.select<GoalsCubit, int>(
-      (c) => c.state.listeningMinutesToday,
-    );
-    final today = DateTime.now().weekday - 1; // Mon = 0
-    final values = [for (var i = 0; i < 7; i++) i == today ? minutes : 0];
+    final (weekly, todayMinutes) =
+        context.select<GoalsCubit, (Map<String, int>, int)>(
+          (c) => (c.state.weeklyListeningMinutes, c.state.listeningMinutesToday),
+        );
+    final now = DateTime.now();
+    final todayIndex = now.weekday - 1; // Mon = 0
+    final monday = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: todayIndex));
+    final values = [
+      for (var i = 0; i < 7; i++)
+        weekly[GoalsCubit.dateKey(monday.add(Duration(days: i)))] ??
+            (i == todayIndex ? todayMinutes : 0),
+    ];
     final max = values.reduce((a, b) => a > b ? a : b);
     return RepaintBoundary(
       child: AppCard(

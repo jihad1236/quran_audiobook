@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/shared/widgets/app_shimmer.dart';
+
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 
@@ -7,11 +9,10 @@ class ContentLoading extends StatelessWidget {
   const ContentLoading({super.key});
 
   @override
-  Widget build(BuildContext context) => const Center(
-    child: Padding(
-      padding: EdgeInsets.all(32),
-      child: CircularProgressIndicator(),
-    ),
+  Widget build(BuildContext context) => const ShimmerListSkeleton(
+    itemCount: 5,
+    shrinkWrap: true,
+    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
   );
 }
 

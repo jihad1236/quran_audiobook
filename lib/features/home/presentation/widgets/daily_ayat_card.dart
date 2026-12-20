@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/shared/widgets/app_card.dart';
+import '../../../../core/shared/widgets/app_shimmer.dart';
 import '../../../audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
 import '../../../bookmarks/presentation/bloc/bookmarks/bookmarks_bloc.dart';
 import '../../../quran/domain/entities/ayat_entity.dart';
@@ -42,21 +43,18 @@ class _DailyAyatPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!failed) {
+      return const ShimmerCardSkeleton(lines: 3);
+    }
     return AppCard(
       padding: const EdgeInsets.all(20),
       child: SizedBox(
         height: 160,
         child: Center(
-          child: failed
-              ? TextButton(
-                  onPressed: onRetry,
-                  child: const Text('Could not load daily ayah. Retry'),
-                )
-              : const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
+          child: TextButton(
+            onPressed: onRetry,
+            child: const Text('Could not load daily ayah. Retry'),
+          ),
         ),
       ),
     );
