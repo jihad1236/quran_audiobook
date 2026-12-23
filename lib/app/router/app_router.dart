@@ -6,6 +6,12 @@ import '../../features/home/presentation/bloc/home_cubit.dart';
 import '../di/injection_container.dart';
 
 import '../../features/audio_player/presentation/pages/audio_player_page.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/presentation/bloc/auth_form_cubit.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/reset_password_page.dart';
+import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/bookmarks/presentation/pages/bookmarks_page.dart';
 import '../../features/downloads/presentation/pages/downloads_page.dart';
 import '../../features/explore/presentation/bloc/asma_cubit.dart';
@@ -44,6 +50,7 @@ import '../../features/splash/presentation/bloc/splash_cubit.dart';
 import 'app_transitions.dart';
 import 'route_guards.dart';
 import 'route_names.dart';
+import 'router_refresh.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
@@ -51,11 +58,18 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
 
 GoRouter createAppRouter({
   required bool Function() isOnboardingCompleted,
+  required AuthRepository auth,
 }) => GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: RouteNames.splash,
+  refreshListenable: RouterRefresh(auth.userChanges()),
   redirect: (_, state) =>
-      onboardingGuard(state, isOnboardingCompleted: isOnboardingCompleted),
+      onboardingGuard(state, isOnboardingCompleted: isOnboardingCompleted) ??
+      authRedirect(
+        state.matchedLocation,
+        isAvailable: auth.isAvailable,
+        isSignedIn: auth.currentUser != null,
+      ),
   routes: [
     GoRoute(
       path: RouteNames.splash,
@@ -76,6 +90,25 @@ GoRouter createAppRouter({
           child: const OnboardingPage(),
         ),
       ),
+    ),
+    GoRoute(
+      path: RouteNames.login,
+      pageBuilder: (_, state) => fadePage(state, _authForm(const LoginPage())),
+      routes: [
+        GoRoute(
+          path: 'signup',
+          builder: (_, _) => _authForm(const SignupPage()),
+        ),
+        GoRoute(
+          path: 'forgot-password',
+          builder: (_, _) => _authForm(const ForgotPasswordPage()),
+        ),
+      ],
+    ),
+    GoRoute(
+      path: RouteNames.resetPassword,
+      parentNavigatorKey: rootNavigatorKey,
+      builder: (_, _) => _authForm(const ResetPasswordPage()),
     ),
     StatefulShellRoute(
       builder: (_, _, shell) => AppShell(navigationShell: shell),
@@ -235,6 +268,9 @@ GoRouter createAppRouter({
     ),
   ],
 );
+
+Widget _authForm(Widget page) =>
+    BlocProvider(create: (_) => sl<AuthFormCubit>(), child: page);
 
 /// Tab switching from inside any page of the shell.
 extension AppTabNavigation on BuildContext {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
@@ -7,20 +8,23 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_backgrounds.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/shared/widgets/app_icon.dart';
+import '../../../auth/presentation/bloc/auth_cubit.dart';
 
-/// Gradient banner, avatar, name and "Edit profile" button (all static).
+/// Gradient banner, avatar, account name and "Edit profile" button.
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final user = context.watch<AuthCubit?>()?.state;
     return Column(
       children: [
         const RepaintBoundary(child: _Banner()),
         const SizedBox(height: 74),
         Text(
-          'Muslim User',
+          user == null || user.name.isEmpty ? 'Muslim User' : user.name,
+          textAlign: TextAlign.center,
           style: AppTextStyles.headingLarge(context).copyWith(
             fontSize: 24,
             color: isDark ? Colors.white : AppColors.darkText,
@@ -28,7 +32,7 @@ class ProfileHeader extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Alhamdulillah',
+          user?.email ?? 'Alhamdulillah',
           style: AppTextStyles.body(context).copyWith(
             fontSize: 14,
             color: isDark ? Colors.white70 : AppColors.slate,

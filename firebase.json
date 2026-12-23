@@ -1,0 +1,25 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "quranaudiobook-1a296",
+          "appId": "1:850314718527:android:4dcce7648887c7bfa0778a",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "quranaudiobook-1a296",
+          "configurations": {
+            "android": "1:850314718527:android:4dcce7648887c7bfa0778a",
+            "ios": "1:850314718527:ios:e0bab8eaf58094f3a0778a"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

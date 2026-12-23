@@ -13,3 +13,17 @@ String? onboardingGuard(
   if (path == RouteNames.splash || path == RouteNames.onboarding) return null;
   return isOnboardingCompleted() ? null : RouteNames.splash;
 }
+
+/// Signed-out users only see the auth screens; signed-in users skip them.
+String? authRedirect(
+  String path, {
+  required bool isAvailable,
+  required bool isSignedIn,
+}) {
+  if (path == RouteNames.splash || path == RouteNames.onboarding) return null;
+  final isAuthPage =
+      path == RouteNames.login || path.startsWith('${RouteNames.login}/');
+  if (!isAvailable) return isAuthPage ? RouteNames.home : null;
+  if (!isSignedIn) return isAuthPage ? null : RouteNames.login;
+  return isAuthPage ? RouteNames.home : null;
+}

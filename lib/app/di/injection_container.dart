@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import '../../core/storage/document_store.dart';
 
 import 'modules/audio_player_module.dart';
+import 'modules/auth_module.dart';
 import 'modules/bookmarks_module.dart';
 import 'modules/core_module.dart';
 import 'modules/downloads_module.dart';
@@ -29,6 +30,7 @@ final GetIt sl = GetIt.instance;
 /// use cases -> blocs. Each module keeps that order internally.
 Future<void> configureDependencies({DocumentStore? documentStore}) async {
   await registerCoreModule(sl, documentStore: documentStore);
+  registerAuthModule(sl);
   registerQuranModule(sl);
   registerSettingsModule(sl);
   registerAudioPlayerModule(sl);

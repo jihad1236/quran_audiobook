@@ -3,6 +3,12 @@ abstract final class RouteNames {
   static const splash = '/splash';
   static const onboarding = '/onboarding';
 
+  // Authentication.
+  static const login = '/login';
+  static const signup = '/login/signup';
+  static const forgotPassword = '/login/forgot-password';
+  static const resetPassword = '/reset-password';
+
   // Bottom-navigation tabs (StatefulShellRoute branches, in order).
   static const home = '/home';
   static const quran = '/quran';
