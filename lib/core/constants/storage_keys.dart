@@ -9,6 +9,7 @@ abstract final class StorageKeys {
   static const recentSurahs = 'recent_surahs_v1';
   static const player = 'player_v1';
   static const reminderShown = 'reminder_shown_v1';
+  static const azan = 'azan_v1';
 
   static const quranCacheSurahs = 'quran_surahs';
   static const quranCacheAyats = 'quran_ayats';

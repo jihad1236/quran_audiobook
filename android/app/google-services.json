@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "850314718527",
+    "project_id": "quranaudiobook-1a296",
+    "storage_bucket": "quranaudiobook-1a296.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:850314718527:android:4dcce7648887c7bfa0778a",
+        "android_client_info": {
+          "package_name": "com.example.quran_audiobook"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "850314718527-5r2qiprdanv9qpjnbbrfpcnlsavduufv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.quran_audiobook",
+            "certificate_hash": "84af4467c6e3b375765ddcfa0705f5a597e7a626"
+          }
+        },
+        {
+          "client_id": "850314718527-3bgh8dif20ccb6e983ussl6n9mvg12pf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAR6lpNT2c2jtm21LZP144yAB545SZnXY4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "850314718527-3bgh8dif20ccb6e983ussl6n9mvg12pf.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "850314718527-gq7koevajui2giadnu9bja794bh3jlaj.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.quranAudiobook"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

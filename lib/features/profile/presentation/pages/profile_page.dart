@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/shared/widgets/responsive_center.dart';
+import '../widgets/account_section.dart';
 import '../widgets/daily_goal_card.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_menu.dart';
@@ -48,6 +49,7 @@ class _ProfileBody extends StatelessWidget {
               DailyGoalCard(),
               SizedBox(height: 22),
               ProfileMenu(),
+              AccountSection(),
             ],
           ),
         ),

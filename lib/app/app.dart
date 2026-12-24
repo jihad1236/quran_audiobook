@@ -7,6 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
+import '../features/auth/domain/entities/app_user.dart';
+import '../features/auth/domain/repositories/auth_repository.dart';
+import '../features/auth/presentation/bloc/auth_cubit.dart';
 import '../features/bookmarks/presentation/bloc/bookmarks/bookmarks_bloc.dart';
 import '../features/downloads/presentation/bloc/downloads/downloads_bloc.dart';
 import '../features/goals/presentation/bloc/goals_cubit.dart';
@@ -20,6 +23,7 @@ import '../features/quran/presentation/bloc/offline_library_cubit.dart';
 import 'connectivity/connectivity_cubit.dart';
 import 'connectivity/connectivity_listener.dart';
 import 'di/injection_container.dart';
+import 'reminders/azan_service.dart';
 import 'reminders/reminder_service.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
@@ -48,6 +52,7 @@ class _AppState extends State<App> {
   // Created once: rebuilding the app (theme change) must not reset navigation.
   late final GoRouter _router = createAppRouter(
     isOnboardingCompleted: sl<IsOnboardingCompleted>().call,
+    auth: sl<AuthRepository>(),
   );
 
   late final ConnectivityCubit _connectivity = ConnectivityCubit(
@@ -61,6 +66,8 @@ class _AppState extends State<App> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _connectivity.start();
       sl<OfflineLibraryCubit>().start();
+      // Tops up the azan alarms with the coming weeks.
+      if (AzanService.isSupported) sl<AzanService>().sync();
       // Gentle daily reminder (max 3 times ever), after the UI has settled.
       _reminderTimer = Timer(const Duration(seconds: 4), () {
         if (mounted && sl<SettingsCubit>().state.dailyReminderEnabled) {
@@ -113,6 +120,7 @@ class _AppState extends State<App> {
       providers: [
         RepositoryProvider.value(value: sl<ReminderService>()),
         BlocProvider.value(value: _connectivity),
+        BlocProvider.value(value: sl<AuthCubit>()),
         BlocProvider.value(value: sl<OfflineLibraryCubit>()),
         BlocProvider.value(value: sl<SettingsCubit>()),
         BlocProvider(
@@ -130,6 +138,16 @@ class _AppState extends State<App> {
       ],
       child: MultiBlocListener(
         listeners: [
+          // Stop recitation when the user logs out.
+          BlocListener<AuthCubit, AppUser?>(
+            listenWhen: (p, c) => p != null && c == null,
+            listener: (context, _) {
+              final player = context.read<AudioPlayerBloc>();
+              if (player.state.isPlaying) {
+                player.add(const TogglePlayPauseEvent());
+              }
+            },
+          ),
           // Whenever the user listens to any Surah/Ayat, automatically download
           // the full Surah in the background into local storage and show it in
           // the Downloads tab.
