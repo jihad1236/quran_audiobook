@@ -38,6 +38,7 @@ class ApiEndpoints {
 
   // Prayer, qibla, calendar, moon
   static const String prayerTimes = '/prayer-times';
+  static const String prayerTimesMonth = '/prayer-times/month';
   static const String prayerMethods = '/prayer-times/methods';
   static const String qibla = '/qibla';
   static const String todayHijri = '/today-hijri';

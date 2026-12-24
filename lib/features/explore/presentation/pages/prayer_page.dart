@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/di/injection_container.dart';
+import '../../../../app/reminders/azan_service.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
@@ -15,6 +17,7 @@ import '../../domain/entities/prayer_query.dart';
 import '../../domain/entities/prayer_times.dart';
 import '../bloc/prayer/prayer_cubit.dart';
 import '../bloc/prayer/prayer_state.dart';
+import '../widgets/azan_card.dart';
 import '../widgets/explore_status_views.dart';
 import 'explore_common.dart';
 
@@ -36,12 +39,21 @@ class _PrayerPageState extends State<PrayerPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocSelector<PrayerCubit, PrayerState, String>(
-      selector: (s) => s.query.location.name,
-      builder: (context, city) => ToolScaffold(
-        title: 'Prayer times',
-        subtitle: city,
-        body: const ResponsiveCenter(child: _PrayerBody()),
+    return BlocListener<PrayerCubit, PrayerState>(
+      // The azan alarms follow the city, method and madhab picked here.
+      listenWhen: (p, c) => p.query != c.query,
+      listener: (context, state) {
+        if (AzanService.isSupported && sl.isRegistered<AzanService>()) {
+          sl<AzanService>().useQuery(state.query);
+        }
+      },
+      child: BlocSelector<PrayerCubit, PrayerState, String>(
+        selector: (s) => s.query.location.name,
+        builder: (context, city) => ToolScaffold(
+          title: 'Prayer times',
+          subtitle: city,
+          body: const ResponsiveCenter(child: _PrayerBody()),
+        ),
       ),
     );
   }
@@ -130,6 +142,8 @@ class _PrayerContentState extends State<_PrayerContent> {
     final hero = _NextPrayerHero(dashboard: d, remaining: _remaining);
     final schedule = _Schedule(times: _times, remaining: _remaining);
     final extras = [
+      if (AzanService.isSupported && sl.isRegistered<AzanService>())
+        AzanCard(service: sl<AzanService>(), query: widget.query),
       _QiblaCard(qibla: d.qibla),
       _MoonCard(moon: d.moon),
       _RamadanLink(query: widget.query),

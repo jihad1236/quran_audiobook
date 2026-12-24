@@ -23,6 +23,7 @@ import '../features/quran/presentation/bloc/offline_library_cubit.dart';
 import 'connectivity/connectivity_cubit.dart';
 import 'connectivity/connectivity_listener.dart';
 import 'di/injection_container.dart';
+import 'reminders/azan_service.dart';
 import 'reminders/reminder_service.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
@@ -65,6 +66,8 @@ class _AppState extends State<App> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _connectivity.start();
       sl<OfflineLibraryCubit>().start();
+      // Tops up the azan alarms with the coming weeks.
+      if (AzanService.isSupported) sl<AzanService>().sync();
       // Gentle daily reminder (max 3 times ever), after the UI has settled.
       _reminderTimer = Timer(const Duration(seconds: 4), () {
         if (mounted && sl<SettingsCubit>().state.dailyReminderEnabled) {
