@@ -39,6 +39,7 @@ import '../../features/quran/domain/entities/surah_entity.dart';
 import '../../features/quran/presentation/pages/quran_library_page.dart';
 import '../../features/search/presentation/bloc/search/search_bloc.dart';
 import '../../features/search/presentation/pages/search_page.dart';
+import '../../features/settings/presentation/pages/privacy_policy_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import '../../features/surah/presentation/bloc/ayat_insights_cubit.dart';
@@ -216,6 +217,11 @@ GoRouter createAppRouter({
       path: RouteNames.settings,
       parentNavigatorKey: rootNavigatorKey,
       builder: (_, _) => const SettingsPage(),
+    ),
+    GoRoute(
+      path: RouteNames.privacy,
+      parentNavigatorKey: rootNavigatorKey,
+      builder: (_, _) => const PrivacyPolicyPage(),
     ),
     GoRoute(
       path: RouteNames.prayer,

@@ -6,6 +6,7 @@ import '../../../../app/reminders/reminder_service.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../../profile/presentation/widgets/account_section.dart';
+import '../../../profile/presentation/widgets/delete_account_dialog.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_text_styles.dart';
@@ -211,9 +212,15 @@ class _AboutSection extends StatelessWidget {
             const SnackBar(content: Text('Support is not available yet.')),
           ),
         ),
-        if (context.watch<AuthCubit?>()?.state != null)
-          _Row('Log out', onTap: () => confirmSignOut(context), last: true)
-        else
+        _Row('Privacy Policy', onTap: () => context.push(RouteNames.privacy)),
+        if (context.watch<AuthCubit?>()?.state != null) ...[
+          _Row('Log out', onTap: () => confirmSignOut(context)),
+          _Row(
+            'Delete account',
+            onTap: () => showDeleteAccountDialog(context),
+            last: true,
+          ),
+        ] else
           _Row(
             'Log in or sign up',
             onTap: () => context.go(RouteNames.login),

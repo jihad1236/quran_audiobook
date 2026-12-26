@@ -1,4 +1,4 @@
-package com.example.quran_audiobook
+package com.jihad.quranaudiobook
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -141,7 +141,7 @@ class AzanService : Service() {
     }
 
     private companion object {
-        const val ACTION_STOP = "com.example.quran_audiobook.AZAN_STOP"
+        const val ACTION_STOP = "com.jihad.quranaudiobook.AZAN_STOP"
         const val CHANNEL = "azan"
         const val ID = 4201
     }

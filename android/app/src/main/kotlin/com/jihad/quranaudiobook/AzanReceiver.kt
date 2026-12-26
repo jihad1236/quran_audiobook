@@ -1,4 +1,4 @@
-package com.example.quran_audiobook
+package com.jihad.quranaudiobook
 
 import android.content.BroadcastReceiver
 import android.content.Context

@@ -99,6 +99,13 @@ class _SignupPageState extends State<SignupPage> {
                 onSubmitted: _submit,
               ),
               AuthError(state.error),
+              TextButton(
+                onPressed: () => context.push(RouteNames.privacy),
+                child: const Text(
+                  'By signing up you agree to our Privacy Policy',
+                  textAlign: TextAlign.center,
+                ),
+              ),
               AuthPrimaryButton(
                 label: 'Sign up',
                 loading: state.pending == AuthAction.submit,

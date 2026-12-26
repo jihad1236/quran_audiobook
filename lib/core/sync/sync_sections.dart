@@ -186,6 +186,19 @@ class GoalsSection extends SyncSection {
   }
 }
 
+/// Every collection below `users/{uid}`, removed with the account. The sync
+/// markers come first, so an interrupted deletion never reads as emptied data.
+const userCollections = [
+  'sync_state',
+  'bookmarks',
+  'memorization',
+  'daily_goals',
+  'listening_history',
+  'reading_history',
+  'library',
+  'preferences',
+];
+
 /// Every piece of user data that follows the account.
 const List<SyncSection> syncSections = [
   ItemsSection(StorageKeys.bookmarks, 'bookmarks'),

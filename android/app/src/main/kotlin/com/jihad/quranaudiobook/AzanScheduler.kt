@@ -1,4 +1,4 @@
-package com.example.quran_audiobook
+package com.jihad.quranaudiobook
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -12,7 +12,7 @@ import org.json.JSONArray
  * Each alarm arms the following one, so no background Dart code is needed.
  */
 object AzanScheduler {
-    const val ACTION_FIRE = "com.example.quran_audiobook.AZAN_FIRE"
+    const val ACTION_FIRE = "com.jihad.quranaudiobook.AZAN_FIRE"
     const val EXTRA_PRAYER = "prayer"
     const val EXTRA_AT = "at"
 
