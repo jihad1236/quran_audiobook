@@ -40,6 +40,12 @@ class AzanService extends ChangeNotifier {
   PrayerQuery _query = PrayerQuery.initial;
   String? _problem;
   int _request = 0;
+  bool _ramadan = false;
+  PrayerQuery _ramadanQuery = PrayerQuery.initial;
+
+  /// Whether Sehri and Iftar call the azan through Ramadan.
+  bool get ramadanEnabled => _ramadan;
+  PrayerQuery get ramadanQuery => _ramadanQuery;
 
   bool get enabled => _enabled;
   Set<String> get selected => _selected;
@@ -61,7 +67,33 @@ class AzanService extends ChangeNotifier {
     _enabled = false;
     _problem = null;
     await _save();
-    await channel.invokeMethod<void>('cancel');
+    await _rearm();
+  }
+
+  /// Arms every Sehri and Iftar of the current or coming Ramadan.
+  Future<void> enableRamadan(PrayerQuery query) async {
+    _ramadan = true;
+    _ramadanQuery = query;
+    await _save();
+    await channel.invokeMethod<void>('requestPermissions');
+    await sync();
+  }
+
+  Future<void> disableRamadan() async {
+    _request++;
+    _ramadan = false;
+    _problem = null;
+    await _save();
+    await _rearm();
+  }
+
+  /// Keeps whatever is still switched on; cancels everything otherwise.
+  Future<void> _rearm() async {
+    if (_enabled || _ramadan) {
+      await sync();
+    } else {
+      await channel.invokeMethod<void>('cancel');
+    }
   }
 
   Future<void> useQuery(PrayerQuery query) async {
@@ -79,44 +111,48 @@ class AzanService extends ChangeNotifier {
     await sync();
   }
 
-  /// Re-arms the alarms from this month and the next. Offline, the schedule
-  /// already stored on the Android side stays in place.
+  /// Re-arms the azan alarms from this month and the next, and the whole of
+  /// Ramadan. Offline, the schedule already stored on the Android side stays.
   Future<void> sync() async {
-    if (!_enabled) return;
+    if (!_enabled && !_ramadan) return;
     final ticket = ++_request;
     String? problem;
     try {
       // Follows the user when the alarms are set for the device's position.
-      if (_query.location.name == DeviceLocation.name) {
+      if ([_query, _ramadanQuery].any(_followsDevice)) {
         final here = await _locate?.call();
         if (ticket != _request) return;
-        if (here != null && here != _query.location) {
-          _query = _query.copyWith(location: here);
+        if (here != null) {
+          if (_followsDevice(_query)) {
+            _query = _query.copyWith(location: here);
+          }
+          if (_followsDevice(_ramadanQuery)) {
+            _ramadanQuery = _ramadanQuery.copyWith(location: here);
+          }
           await _save();
         }
       }
       final now = _clock();
-      final months = [
-        DateTime(now.year, now.month),
-        DateTime(now.year, now.month + 1),
-      ];
-      final schedule = <Map<String, Object>>[];
-      for (final month in months) {
-        final data = await _api.getJson(
-          ApiEndpoints.prayerTimesMonth,
-          query: {
-            'lat': _query.location.lat,
-            'lng': _query.location.lng,
-            'timezone': _query.location.timezone,
-            'method': _query.method,
-            'madhab': _query.madhab,
-            'month': month.month,
-            'year': month.year,
-          },
-        );
-        schedule.addAll(alarmsFrom(data, _selected, now));
+      // Keyed by instant: Sehri is Fajr and Iftar is Maghrib, so during
+      // Ramadan they replace the prayer alarm instead of doubling it.
+      final alarms = <Object, Map<String, Object>>{};
+      void add(List<Map<String, Object>> found) {
+        for (final alarm in found) {
+          alarms[alarm['at']!] = alarm;
+        }
       }
+
+      if (_enabled) {
+        for (var i = 0; i < 2; i++) {
+          final month = DateTime(now.year, now.month + i);
+          add(alarmsFrom(await _month(_query, month), _selected, now));
+        }
+      }
+      if (_ramadan) add(await _ramadanAlarms(now));
       if (ticket != _request) return;
+      // The Android side expects the alarms in time order.
+      final schedule = alarms.values.toList()
+        ..sort((a, b) => (a['at']! as int).compareTo(b['at']! as int));
       await channel.invokeMethod<void>('schedule', jsonEncode(schedule));
       final allowed = await channel.invokeMethod<bool>('canScheduleExact');
       if (allowed != true) {
@@ -131,6 +167,61 @@ class AzanService extends ChangeNotifier {
     _problem = problem;
     notifyListeners();
   }
+
+  static bool _followsDevice(PrayerQuery q) =>
+      q.location.name == DeviceLocation.name;
+
+  Map<String, Object> _params(PrayerQuery q) => {
+    'lat': q.location.lat,
+    'lng': q.location.lng,
+    'timezone': q.location.timezone,
+    'method': q.method,
+    'madhab': q.madhab,
+  };
+
+  Future<Json> _month(PrayerQuery q, DateTime month) => _api.getJson(
+    ApiEndpoints.prayerTimesMonth,
+    query: {..._params(q), 'month': month.month, 'year': month.year},
+  );
+
+  /// Sehri and Iftar of this year's Ramadan, or of next year's once it is over.
+  Future<List<Map<String, Object>>> _ramadanAlarms(DateTime now) async {
+    final today = now.toIso8601String().substring(0, 10);
+    var dates = <String>{};
+    for (final year in [now.year, now.year + 1]) {
+      final data = await _api.getJson(
+        ApiEndpoints.ramadan(year),
+        query: _params(_ramadanQuery),
+      );
+      dates = {for (final d in data['days'] as List) '${(d as Map)['date']}'};
+      if (dates.any((d) => d.compareTo(today) >= 0)) break;
+    }
+    // The month endpoint gives the times with their UTC offset.
+    final months = {for (final d in dates) d.substring(0, 7)};
+    return [
+      for (final month in months)
+        ...ramadanAlarmsFrom(
+          await _month(_ramadanQuery, DateTime.parse('$month-01')),
+          dates,
+          now,
+        ),
+    ];
+  }
+
+  /// Future Sehri (Fajr) and Iftar (Maghrib) instants on the Ramadan [dates].
+  @visibleForTesting
+  static List<Map<String, Object>> ramadanAlarmsFrom(
+    Json data,
+    Set<String> dates,
+    DateTime now,
+  ) => [
+    for (final day in data['days'] as List)
+      if (dates.contains((day as Map)['date']))
+        for (final (name, prayer) in [('sehri', 'fajr'), ('iftar', 'maghrib')])
+          if (DateTime.tryParse('${day['prayer_datetimes']?[prayer]}')
+              case final at? when at.isAfter(now))
+            {'prayer': name, 'at': at.millisecondsSinceEpoch},
+  ];
 
   /// Future alarm instants in a `/prayer-times/month` payload.
   @visibleForTesting
@@ -153,22 +244,37 @@ class AzanService extends ChangeNotifier {
     final json = jsonDecode(raw) as Map<String, dynamic>;
     _enabled = json['enabled'] as bool;
     _selected = {...(json['prayers'] as List).cast<String>()};
-    _query = PrayerQuery(
-      location: json['city'] == DeviceLocation.name
-          ? PrayerLocation(
-              DeviceLocation.name,
-              (json['lat'] as num).toDouble(),
-              (json['lng'] as num).toDouble(),
-              json['timezone'] as String,
-            )
-          : prayerLocations.firstWhere(
-              (l) => l.name == json['city'],
-              orElse: () => prayerLocations.first,
-            ),
-      method: json['method'] as String,
-      madhab: json['madhab'] as String,
-    );
+    _query = _queryFrom(json);
+    if (json['ramadan'] case final Map<String, dynamic> ramadan) {
+      _ramadan = ramadan['enabled'] as bool;
+      _ramadanQuery = _queryFrom(ramadan);
+    }
   }
+
+  static PrayerQuery _queryFrom(Map<String, dynamic> json) => PrayerQuery(
+    location: json['city'] == DeviceLocation.name
+        ? PrayerLocation(
+            DeviceLocation.name,
+            (json['lat'] as num).toDouble(),
+            (json['lng'] as num).toDouble(),
+            json['timezone'] as String,
+          )
+        : prayerLocations.firstWhere(
+            (l) => l.name == json['city'],
+            orElse: () => prayerLocations.first,
+          ),
+    method: json['method'] as String,
+    madhab: json['madhab'] as String,
+  );
+
+  static Map<String, Object> _queryJson(PrayerQuery q) => {
+    'city': q.location.name,
+    'lat': q.location.lat,
+    'lng': q.location.lng,
+    'timezone': q.location.timezone,
+    'method': q.method,
+    'madhab': q.madhab,
+  };
 
   Future<void> _save() async {
     notifyListeners();
@@ -177,12 +283,8 @@ class AzanService extends ChangeNotifier {
       jsonEncode({
         'enabled': _enabled,
         'prayers': _selected.toList(),
-        'city': _query.location.name,
-        'lat': _query.location.lat,
-        'lng': _query.location.lng,
-        'timezone': _query.location.timezone,
-        'method': _query.method,
-        'madhab': _query.madhab,
+        ..._queryJson(_query),
+        'ramadan': {'enabled': _ramadan, ..._queryJson(_ramadanQuery)},
       }),
     );
   }

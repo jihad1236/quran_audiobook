@@ -13,6 +13,7 @@ class AppBackgrounds {
   static const String quranMosquePortraitPath = '$_dir/splash_background.png';
 
   static const String playerMandalaPath = '$_dir/card_background.jpg';
+  static const String onboardingPath = '$_dir/onboarding.png';
   static const String appLogoPath = 'assets/logo/app_logo.png';
 
   /// Resized providers shared across cards (decoded once, cached by Flutter).
@@ -24,6 +25,7 @@ class AppBackgrounds {
     const AssetImage(playerMandalaPath),
     width: 800,
   );
+  static const ImageProvider onboarding = AssetImage(onboardingPath);
   static final ImageProvider appLogo = ResizeImage(
     const AssetImage(appLogoPath),
     width: 512,

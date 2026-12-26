@@ -116,11 +116,16 @@ class AzanService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
         val name = prayer.replaceFirstChar { it.uppercase() }
+        val message = when (prayer) {
+            "sehri" -> "Sehri time has ended. Begin your fast."
+            "iftar" -> "It is time to break your fast."
+            else -> "It is time for $name prayer."
+        }
         @Suppress("DEPRECATION")
         return builder
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("$name time")
-            .setContentText("It is time for $name prayer.")
+            .setContentText(message)
             .setContentIntent(open)
             // Swiping the notification away also stops the azan (Android 14+).
             .setDeleteIntent(stop)
