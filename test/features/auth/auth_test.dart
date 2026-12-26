@@ -33,11 +33,12 @@ void main() {
     );
   }
 
-  test('guard: signed out goes to login, signed in leaves it', () {
+  test('guard: guests use the app, signed in skips the auth screens', () {
     String? guard(String path, {bool signedIn = false, bool on = true}) =>
         authRedirect(path, isAvailable: on, isSignedIn: signedIn);
 
-    expect(guard(RouteNames.home), RouteNames.login);
+    expect(guard(RouteNames.home), isNull);
+    expect(guard(RouteNames.login), isNull);
     expect(guard(RouteNames.resetPassword), RouteNames.login);
     expect(guard(RouteNames.signup), isNull);
     expect(guard(RouteNames.splash), isNull);

@@ -6,9 +6,12 @@ import '../../../domain/usecases/get_prayer_dashboard.dart';
 import 'prayer_state.dart';
 
 class PrayerCubit extends Cubit<PrayerState> {
-  PrayerCubit(this._getDashboard) : super(PrayerState.initial());
+  PrayerCubit(this._getDashboard, {Future<PrayerLocation?> Function()? locate})
+    : _locate = locate,
+      super(PrayerState.initial());
 
   final GetPrayerDashboard _getDashboard;
+  final Future<PrayerLocation?> Function()? _locate;
   int _request = 0;
 
   /// Loads the schedule for the current selection (also used for retry).
@@ -28,7 +31,32 @@ class PrayerCubit extends Cubit<PrayerState> {
 
   /// First-load hook for the page; no-op once something was requested.
   Future<void> loadIfNeeded() async {
-    if (state.status == PrayerStatus.initial) await load();
+    if (state.status != PrayerStatus.initial) return;
+    if (_locate != null) {
+      emit(state.copyWith(status: PrayerStatus.loading));
+      await _findDevice();
+      if (isClosed) return;
+    }
+    await load();
+  }
+
+  /// Switches to where the device is. False when that cannot be found.
+  Future<bool> useDeviceLocation() async {
+    final found = await _findDevice();
+    if (found && !isClosed) await load();
+    return found;
+  }
+
+  Future<bool> _findDevice() async {
+    final here = await _locate?.call();
+    if (here == null || isClosed) return false;
+    emit(
+      state.copyWith(
+        query: state.query.copyWith(location: here),
+        deviceLocation: here,
+      ),
+    );
+    return true;
   }
 
   Future<void> selectLocation(PrayerLocation location) =>

@@ -45,3 +45,8 @@ class SyncDownloadedSurahsEvent extends QuranLibraryEvent {
   @override
   List<Object?> get props => [surahIds];
 }
+
+/// Reads favorites and recents again after the account changed.
+class ReloadLibraryPrefsEvent extends QuranLibraryEvent {
+  const ReloadLibraryPrefsEvent();
+}

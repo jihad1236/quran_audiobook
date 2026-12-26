@@ -122,13 +122,23 @@ class SettingsCubit extends Cubit<SettingsState> {
     required GetSettings getSettings,
     required SaveSettings saveSettings,
     this.debounce = const Duration(milliseconds: 300),
-  }) : _save = saveSettings,
-       super(
-         getSettings().fold(
-           (_) => const SettingsState(),
-           SettingsState.fromEntity,
-         ),
-       );
+  }) : _get = getSettings,
+       _save = saveSettings,
+       super(_load(getSettings));
+
+  static SettingsState _load(GetSettings getSettings) => getSettings().fold(
+    (_) => const SettingsState(),
+    SettingsState.fromEntity,
+  );
+
+  /// Reads storage again after the account changed.
+  void reload() {
+    _timer?.cancel();
+    _dirty = false;
+    emit(_load(_get));
+  }
+
+  final GetSettings _get;
 
   final SaveSettings _save;
   final Duration debounce;

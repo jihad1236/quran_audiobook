@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/reminders/reminder_service.dart';
 import '../../../../app/router/route_names.dart';
+import '../../../auth/presentation/bloc/auth_cubit.dart';
+import '../../../profile/presentation/widgets/account_section.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_text_styles.dart';
@@ -209,7 +211,14 @@ class _AboutSection extends StatelessWidget {
             const SnackBar(content: Text('Support is not available yet.')),
           ),
         ),
-        _Row('Log out', onTap: () => context.go(RouteNames.home), last: true),
+        if (context.watch<AuthCubit?>()?.state != null)
+          _Row('Log out', onTap: () => confirmSignOut(context), last: true)
+        else
+          _Row(
+            'Log in or sign up',
+            onTap: () => context.go(RouteNames.login),
+            last: true,
+          ),
       ],
     ),
   );

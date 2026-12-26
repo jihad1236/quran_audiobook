@@ -19,6 +19,7 @@ import '../features/search/presentation/bloc/search/search_bloc.dart';
 import '../features/settings/presentation/bloc/settings_cubit.dart';
 import '../features/onboarding/domain/usecases/is_onboarding_completed.dart';
 import '../core/network/network_info.dart';
+import '../core/sync/cloud_sync_service.dart';
 import '../features/quran/presentation/bloc/offline_library_cubit.dart';
 import 'connectivity/connectivity_cubit.dart';
 import 'connectivity/connectivity_listener.dart';
@@ -59,9 +60,31 @@ class _AppState extends State<App> {
     sl<NetworkInfo>(),
   );
 
+  StreamSubscription<void>? _dataReplaced;
+  late final AppLifecycleListener _lifecycle;
+
+  /// Signing in or out swaps the stored data: blocs must read it again.
+  void _reloadUserData() {
+    sl<GoalsCubit>().reload();
+    sl<BookmarksBloc>().add(const ReloadBookmarksEvent());
+    sl<MemorizationBloc>().add(const ReloadMemorizationEvent());
+    sl<SettingsCubit>().reload();
+    _library.add(const ReloadLibraryPrefsEvent());
+  }
+
+  late final QuranLibraryBloc _library = sl<QuranLibraryBloc>()
+    ..add(const LoadSurahsEvent());
+
   @override
   void initState() {
     super.initState();
+    final sync = sl<CloudSyncService>();
+    _dataReplaced = sync.dataReplaced.listen((_) => _reloadUserData());
+    sync.start(sl<AuthRepository>().userChanges().map((u) => u?.id));
+    _lifecycle = AppLifecycleListener(
+      onPause: sync.flush,
+      onResume: sync.retry,
+    );
     // After the first frame: keep startup free of IO.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _connectivity.start();
@@ -111,6 +134,9 @@ class _AppState extends State<App> {
     _reminderTimer?.cancel();
     _connectivity.close();
     _router.dispose();
+    _dataReplaced?.cancel();
+    _lifecycle.dispose();
+    _library.close();
     super.dispose();
   }
 
@@ -123,9 +149,7 @@ class _AppState extends State<App> {
         BlocProvider.value(value: sl<AuthCubit>()),
         BlocProvider.value(value: sl<OfflineLibraryCubit>()),
         BlocProvider.value(value: sl<SettingsCubit>()),
-        BlocProvider(
-          create: (_) => sl<QuranLibraryBloc>()..add(const LoadSurahsEvent()),
-        ),
+        BlocProvider.value(value: _library),
         // Single, app-wide audio controller (never created per screen).
         BlocProvider.value(
           value: sl<AudioPlayerBloc>()..add(const InitAudioPlayerEvent()),

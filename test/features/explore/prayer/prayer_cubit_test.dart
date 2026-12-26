@@ -100,6 +100,34 @@ void main() {
     );
   });
 
+  group('PrayerCubit device location', () {
+    const here = PrayerLocation('My location', 24.894, 91.869, 'Asia/Dhaka');
+    late _MockGetDashboard getDashboard;
+    setUp(() {
+      getDashboard = _MockGetDashboard();
+      when(() => getDashboard(any()))
+          .thenAnswer((_) async => Right(fixtureDashboard()));
+    });
+
+    blocTest<PrayerCubit, PrayerState>(
+      'the first load uses where the device is',
+      build: () => PrayerCubit(getDashboard, locate: () async => here),
+      act: (c) => c.loadIfNeeded(),
+      verify: (c) {
+        expect(c.state.query.location, here);
+        verify(() => getDashboard(PrayerQuery.initial.copyWith(location: here)))
+            .called(1);
+      },
+    );
+
+    blocTest<PrayerCubit, PrayerState>(
+      'keeps the default city when the position is unknown',
+      build: () => PrayerCubit(getDashboard, locate: () async => null),
+      act: (c) => c.loadIfNeeded(),
+      verify: (c) => expect(c.state.query, PrayerQuery.initial),
+    );
+  });
+
   group('RamadanCubit', () {
     late _MockGetRamadan getRamadan;
     setUp(() => getRamadan = _MockGetRamadan());

@@ -25,7 +25,9 @@ abstract final class RouteNames {
   static const settings = '/settings';
   static const prayer = '/tools/prayer';
   static const zakat = '/tools/zakat';
-  static const ramadan = '/tools/prayer/ramadan';
+  static const ramadan = '/tools/ramadan';
+  static const qibla = '/tools/qibla';
+  static const moon = '/tools/moon';
   static const hadith = '/tools/hadith';
   static const duas = '/tools/duas';
   static const names = '/tools/names';

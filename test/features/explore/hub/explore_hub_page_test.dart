@@ -43,7 +43,8 @@ void main() {
       expect(find.text('Explore'), findsOneWidget);
       expect(find.text('AYAH OF THE MOMENT'), findsOneWidget);
       expect(find.text('And Lot believed him.'), findsOneWidget);
-      expect(find.text('Prayer & Qibla'), findsOneWidget);
+      expect(find.text('Prayer Times'), findsOneWidget);
+      expect(find.text('Ramadan'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

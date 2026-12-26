@@ -23,10 +23,23 @@ class _Tool {
 const _tools = <_Tool>[
   _Tool(
     Icons.access_time_filled_rounded,
-    'Prayer & Qibla',
-    'Times, Hijri, moon, Ramadan',
+    'Prayer Times',
+    'Schedule & azan alarm',
     RouteNames.prayer,
   ),
+  _Tool(
+    Icons.nights_stay_rounded,
+    'Ramadan',
+    'Calendar, Suhoor & Iftar',
+    RouteNames.ramadan,
+  ),
+  _Tool(
+    Icons.explore_rounded,
+    'Qibla',
+    'Direction to the Kaaba',
+    RouteNames.qibla,
+  ),
+
   _Tool(
     Icons.format_quote_rounded,
     'Hadith',

@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../core/sync/cloud_sync_service.dart';
 import '../../../features/auth/data/repositories/disabled_auth_repository.dart';
 import '../../../features/auth/data/repositories/firebase_auth_repository.dart';
 import '../../../features/auth/domain/repositories/auth_repository.dart';
@@ -19,6 +20,8 @@ void registerAuthModule(GetIt sl) {
               FirebaseFirestore.instance,
             ),
     )
-    ..registerLazySingleton(() => AuthCubit(sl()))
+    ..registerLazySingleton(
+      () => AuthCubit(sl(), beforeSignOut: () => sl<CloudSyncService>().flush()),
+    )
     ..registerFactory(() => AuthFormCubit(sl()));
 }

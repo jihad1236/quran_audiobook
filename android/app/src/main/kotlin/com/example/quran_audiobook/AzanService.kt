@@ -12,7 +12,6 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
-import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -23,8 +22,8 @@ import android.os.PowerManager
 /**
  * Foreground service that plays the whole azan with a Stop button.
  *
- * Audio comes from res/raw/azan.mp3 (and optionally res/raw/azan_fajr.mp3 for
- * Fajr). Without a file, the phone's alarm tone plays for 30 seconds.
+ * Every prayer plays res/raw/azan.mp3 (a copy of assets/mp3/azan.mp3), never
+ * one of the phone's own tones.
  */
 class AzanService : Service() {
     private var player: MediaPlayer? = null
@@ -51,19 +50,13 @@ class AzanService : Service() {
         } else {
             startForeground(ID, notification)
         }
-        play(prayer)
+        play()
         return START_NOT_STICKY
     }
 
-    private fun play(prayer: String) {
+    private fun play() {
         release()
-        val file = (if (prayer == "fajr") rawId("azan_fajr") else 0)
-            .takeIf { it != 0 } ?: rawId("azan")
-        val uri = if (file != 0) {
-            Uri.parse("android.resource://$packageName/$file")
-        } else {
-            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-        }
+        val uri = Uri.parse("android.resource://$packageName/${R.raw.azan}")
         requestFocus()
         try {
             player = MediaPlayer().apply {
@@ -79,10 +72,8 @@ class AzanService : Service() {
             stopSelf()
             return
         }
-        handler.postDelayed(timeout, if (file != 0) 10 * 60_000L else 30_000L)
+        handler.postDelayed(timeout, 10 * 60_000L)
     }
-
-    private fun rawId(name: String) = resources.getIdentifier(name, "raw", packageName)
 
     /** Makes other media (including our own recitation) pause during the azan. */
     private fun requestFocus() {

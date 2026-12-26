@@ -68,6 +68,7 @@ class PrayerRemoteDataSourceImpl implements PrayerRemoteDataSource {
         'lng': loc.lng,
         'timezone': loc.timezone,
         'method': query.method,
+        'madhab': query.madhab,
       },
     );
     return RamadanTimetableModel.fromJson(data);
