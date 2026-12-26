@@ -43,4 +43,10 @@ class DisabledAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  Future<void> reauthenticate({String? password}) => Future.error(_error);
+
+  @override
+  Future<void> deleteAccount() => Future.error(_error);
 }

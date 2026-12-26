@@ -51,17 +51,17 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyAR6lpNT2c2jtm21LZP144yAB545SZnXY4',
-    appId: '1:850314718527:android:4dcce7648887c7bfa0778a',
+    appId: '1:850314718527:android:49d3fc3718ccbaf0a0778a',
     messagingSenderId: '850314718527',
     projectId: 'quranaudiobook-1a296',
     storageBucket: 'quranaudiobook-1a296.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBaYxiSoCAiyblnfH95XatDajgTtmLkzzM',
-    appId: '1:850314718527:ios:e0bab8eaf58094f3a0778a',
+    appId: '1:850314718527:ios:0463956664898610a0778a',
     messagingSenderId: '850314718527',
     projectId: 'quranaudiobook-1a296',
     storageBucket: 'quranaudiobook-1a296.firebasestorage.app',
-    iosBundleId: 'com.example.quranAudiobook',
+    iosBundleId: 'com.jihad.quranaudiobook',
   );
 }
