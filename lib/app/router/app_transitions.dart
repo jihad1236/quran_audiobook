@@ -9,6 +9,9 @@ class AppMotion {
   static const Duration page = Duration(milliseconds: 340);
   static const Duration tab = Duration(milliseconds: 260);
   static const Duration fade = Duration(milliseconds: 400);
+  static const Duration entrance = Duration(milliseconds: 450);
+  static const Duration stagger = Duration(milliseconds: 80);
+  static const Duration swap = Duration(milliseconds: 220);
   static const Curve enter = Curves.easeOutCubic;
   static const Curve exit = Curves.easeInCubic;
 }

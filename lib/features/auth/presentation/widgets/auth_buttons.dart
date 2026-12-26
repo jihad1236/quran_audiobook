@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../app/router/app_transitions.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 
@@ -35,21 +36,24 @@ class AuthPrimaryButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
         ),
-        child: loading
-            ? const SizedBox.square(
-                dimension: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.4,
-                  color: Colors.white,
+        child: AnimatedSwitcher(
+          duration: AppMotion.swap,
+          child: loading
+              ? const SizedBox.square(
+                  dimension: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    color: Colors.white,
+                  ),
+                )
+              : Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              )
-            : Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+        ),
       ),
     );
   }
@@ -133,10 +137,22 @@ class AuthError extends StatelessWidget {
   final String? message;
 
   @override
-  Widget build(BuildContext context) {
-    if (message == null) return const SizedBox.shrink();
+  Widget build(BuildContext context) => AnimatedSize(
+    duration: AppMotion.swap,
+    curve: AppMotion.enter,
+    alignment: Alignment.topCenter,
+    child: AnimatedSwitcher(
+      duration: AppMotion.swap,
+      child: message == null
+          ? const SizedBox(width: double.infinity)
+          : _box(context, message!),
+    ),
+  );
+
+  Widget _box(BuildContext context, String text) {
     final error = Theme.of(context).colorScheme.error;
     return Semantics(
+      key: ValueKey(text),
       liveRegion: true,
       child: Container(
         width: double.infinity,
@@ -152,7 +168,7 @@ class AuthError extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                message!,
+                text,
                 style: AppTextStyles.body(context)
                     .copyWith(color: error, fontSize: 13),
               ),

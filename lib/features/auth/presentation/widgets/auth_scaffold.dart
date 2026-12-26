@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_backgrounds.dart';
+import '../../../../core/shared/widgets/fade_slide_in.dart';
 import '../../../../core/shared/widgets/responsive_center.dart';
 
 /// Shared layout: gradient banner with logo and title, form card below.
@@ -43,27 +44,30 @@ class AuthScaffold extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Column(
                       children: [
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(22),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surface,
-                            borderRadius: BorderRadius.circular(28),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.primaryDark.withValues(
-                                  alpha: 0.12,
+                        FadeSlideIn(
+                          order: 3,
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(22),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.surface,
+                              borderRadius: BorderRadius.circular(28),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.primaryDark.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                  blurRadius: 30,
+                                  offset: const Offset(0, 12),
                                 ),
-                                blurRadius: 30,
-                                offset: const Offset(0, 12),
-                              ),
-                            ],
+                              ],
+                            ),
+                            child: child,
                           ),
-                          child: child,
                         ),
                         if (footer != null) ...[
                           const SizedBox(height: 18),
-                          footer!,
+                          FadeSlideIn(order: 4, child: footer!),
                         ],
                       ],
                     ),
@@ -109,30 +113,38 @@ class _Banner extends StatelessWidget {
                 width: double.infinity,
                 child: Column(
                   children: [
-                    Container(
-                      width: 72,
-                      height: 72,
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(22),
+                    FadeSlideIn(
+                      child: Container(
+                        width: 80,
+                        height: 80,
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                        child: Image(image: AppBackgrounds.appLogo),
                       ),
-                      child: Image(image: AppBackgrounds.appLogo),
                     ),
                     const SizedBox(height: 16),
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.headingLarge(context)
-                          .copyWith(color: Colors.white, fontSize: 26),
+                    FadeSlideIn(
+                      order: 1,
+                      child: Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.headingLarge(context)
+                            .copyWith(color: Colors.white, fontSize: 26),
+                      ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      subtitle,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.body(
-                        context,
-                      ).copyWith(color: Colors.white.withValues(alpha: 0.82)),
+                    FadeSlideIn(
+                      order: 2,
+                      child: Text(
+                        subtitle,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.body(
+                          context,
+                        ).copyWith(color: Colors.white.withValues(alpha: 0.82)),
+                      ),
                     ),
                   ],
                 ),

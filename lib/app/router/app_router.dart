@@ -94,7 +94,7 @@ GoRouter createAppRouter({
     ),
     GoRoute(
       path: RouteNames.login,
-      pageBuilder: (_, state) => fadePage(state, _authForm(const LoginPage())),
+      builder: (_, _) => _authForm(const LoginPage()),
       routes: [
         GoRoute(
           path: 'signup',
