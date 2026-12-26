@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_backgrounds.dart';
@@ -75,129 +76,134 @@ class _OnboardingScreenState extends State<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: isDark ? AppGradients.night : AppGradients.scaffold,
-        ),
-        child: SafeArea(
-          child: ResponsiveCenter(
-            maxWidth: 520,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 12, 0),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Image(
-                          image: AppBackgrounds.appLogo,
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.medium,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Quran Audiobook',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.headingSmall(context).copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: isDark
-                                ? Colors.white
-                                : AppColors.primaryDark,
+    // The artwork is dark in both themes, so the content is always light.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.night,
+        body: _OnboardingBackground(
+          child: SafeArea(
+            child: ResponsiveCenter(
+              maxWidth: 520,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 16, 12, 0),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Image(
+                            image: AppBackgrounds.appLogo,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.medium,
                           ),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: _finish,
-                        child: Text(
-                          'Skip',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: isDark
-                                ? AppColors.softGold
-                                : AppColors.primary,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Quran Audiobook',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.headingSmall(context).copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: PageView.builder(
-                    controller: _controller,
-                    itemCount: _slides.length,
-                    onPageChanged: (index) => _page.value = index,
-                    itemBuilder: (context, index) => _SlideView(
-                      slide: _slides[index],
-                      step: index + 1,
-                      total: _slides.length,
-                    ),
-                  ),
-                ),
-                ValueListenableBuilder<int>(
-                  valueListenable: _page,
-                  builder: (_, page, _) =>
-                      _PageDots(page: page, count: _slides.length),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: AppGradients.brand,
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.3),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
+                        TextButton(
+                          onPressed: _finish,
+                          child: Text(
+                            'Skip',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    child: ValueListenableBuilder<int>(
-                      valueListenable: _page,
-                      builder: (context, page, _) {
-                        final isLast = page == _slides.length - 1;
-                        return FilledButton(
-                          onPressed: isLast
-                              ? _finish
-                              : () => _controller.nextPage(
-                                  duration: const Duration(milliseconds: 280),
-                                  curve: Curves.easeOut,
-                                ),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size.fromHeight(56),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            textStyle: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(isLast ? 'Get Started' : 'Next'),
-                              const SizedBox(width: 8),
-                              const Icon(Icons.arrow_forward_rounded, size: 20),
-                            ],
-                          ),
-                        );
-                      },
+                  ),
+                  Expanded(
+                    child: PageView.builder(
+                      controller: _controller,
+                      itemCount: _slides.length,
+                      onPageChanged: (index) => _page.value = index,
+                      itemBuilder: (context, index) => _SlideView(
+                        slide: _slides[index],
+                        step: index + 1,
+                        total: _slides.length,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  ValueListenableBuilder<int>(
+                    valueListenable: _page,
+                    builder: (_, page, _) =>
+                        _PageDots(page: page, count: _slides.length),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(32, 28, 32, 24),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [AppColors.primary, AppColors.emerald],
+                        ),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: AppColors.gold, width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.gold.withValues(alpha: 0.25),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: ValueListenableBuilder<int>(
+                        valueListenable: _page,
+                        builder: (context, page, _) {
+                          final isLast = page == _slides.length - 1;
+                          return FilledButton(
+                            onPressed: isLast
+                                ? _finish
+                                : () => _controller.nextPage(
+                                    duration: const Duration(milliseconds: 280),
+                                    curve: Curves.easeOut,
+                                  ),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size.fromHeight(56),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(isLast ? 'Get Started' : 'Next'),
+                                const SizedBox(width: 8),
+                                const Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 20,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -221,16 +227,70 @@ class _PageDots extends StatelessWidget {
         (index) => AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           margin: const EdgeInsets.symmetric(horizontal: 4),
-          width: page == index ? 32 : 8,
+          width: page == index ? 28 : 8,
           height: 8,
           decoration: BoxDecoration(
-            gradient: page == index ? AppGradients.brand : null,
             color: page == index
-                ? null
-                : AppColors.greenBright.withValues(alpha: 0.3),
+                ? AppColors.softGold
+                : AppColors.greenBright.withValues(alpha: 0.55),
             borderRadius: BorderRadius.circular(8),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The mosque artwork behind every slide.
+class _OnboardingBackground extends StatelessWidget {
+  const _OnboardingBackground({required this.child});
+
+  /// How far the artwork is raised (as a fraction of the screen height) so the
+  /// mosque sits above the text.
+  static const double _lift = 0.15;
+
+  /// The colour along the bottom edge of the artwork.
+  static const Color _base = Color(0xFF00402A);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) => Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: _base),
+          Positioned(
+            top: -c.maxHeight * _lift,
+            left: 0,
+            right: 0,
+            height: c.maxHeight,
+            child: const Image(
+              image: AppBackgrounds.onboarding,
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              filterQuality: FilterQuality.medium,
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppColors.night.withValues(alpha: 0.35),
+                  AppColors.night.withValues(alpha: 0.1),
+                  _base.withValues(alpha: 0.7),
+                  _base,
+                  AppColors.night,
+                ],
+                stops: const [0, 0.45, 0.66, 1 - _lift, 1],
+              ),
+            ),
+          ),
+          child,
+        ],
       ),
     );
   }
@@ -249,18 +309,16 @@ class _SlideView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final words = slide.title.split(' ');
     final last = words.removeLast();
     final headStyle = AppTextStyles.headingLarge(context).copyWith(
-      fontSize: 32,
+      fontSize: 29,
       fontWeight: FontWeight.w800,
       height: 1.25,
-      color: isDark ? Colors.white : AppColors.darkText,
+      color: Colors.white,
     );
     return LayoutBuilder(
       builder: (context, c) {
-        final art = (c.maxHeight * 0.55).clamp(180.0, 300.0);
         return SingleChildScrollView(
           physics: const ClampingScrollPhysics(),
           child: ConstrainedBox(
@@ -270,17 +328,21 @@ class _SlideView extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _Illustration(
-                    size: art,
-                    iconPath: slide.iconPath,
-                    isDark: isDark,
+                  SizedBox(height: c.maxHeight * 0.04),
+                  // Shrinks on short screens so the text stays visible.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: c.maxHeight * 0.36),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: _Illustration(iconPath: slide.iconPath),
+                    ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: (c.maxHeight * 0.11).clamp(20.0, 80.0)),
                   Text(
                     'STEP $step OF $total',
                     style: AppTextStyles.caption(context).copyWith(
-                      color: AppColors.gold,
-                      fontWeight: FontWeight.w600,
+                      color: AppColors.softGold,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 3,
                     ),
                   ),
@@ -289,23 +351,9 @@ class _SlideView extends StatelessWidget {
                     TextSpan(
                       children: [
                         TextSpan(text: '${words.join(' ')} '),
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.baseline,
-                          baseline: TextBaseline.alphabetic,
-                          child: RepaintBoundary(
-                            child: ShaderMask(
-                              shaderCallback: (r) => const LinearGradient(
-                                colors: [
-                                  AppColors.primary,
-                                  AppColors.greenBright,
-                                ],
-                              ).createShader(r),
-                              child: Text(
-                                last,
-                                style: headStyle.copyWith(color: Colors.white),
-                              ),
-                            ),
-                          ),
+                        TextSpan(
+                          text: last,
+                          style: const TextStyle(color: AppColors.softGold),
                         ),
                       ],
                     ),
@@ -319,7 +367,7 @@ class _SlideView extends StatelessWidget {
                     style: AppTextStyles.body(context).copyWith(
                       fontSize: 15,
                       height: 1.65,
-                      color: isDark ? Colors.white70 : AppColors.slate,
+                      color: Colors.white.withValues(alpha: 0.85),
                     ),
                   ),
                 ],
@@ -332,89 +380,70 @@ class _SlideView extends StatelessWidget {
   }
 }
 
+/// Icon tile inside soft rings, with two floating feature chips.
 class _Illustration extends StatelessWidget {
-  const _Illustration({
-    required this.size,
-    required this.iconPath,
-    required this.isDark,
-  });
+  const _Illustration({required this.iconPath});
 
-  final double size;
   final String iconPath;
-  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
-    final ring = AppColors.greenBright.withValues(alpha: 0.35);
     return SizedBox(
-      width: size + 20,
-      height: size,
+      width: 320,
+      height: 210,
       child: Stack(
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: [
+          for (final d in const [280.0, 224.0, 170.0])
+            Positioned(
+              left: (320 - d) / 2,
+              top: (210 - d) / 2,
+              width: d,
+              height: d,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.greenBright.withValues(alpha: 0.06),
+                  border: Border.all(
+                    color: AppColors.greenBright.withValues(alpha: 0.18),
+                  ),
+                ),
+              ),
+            ),
           Container(
-            width: size,
-            height: size,
+            width: 112,
+            height: 112,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
+              gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  isDark ? AppColors.glass : AppColors.mint,
-                  AppColors.greenBright.withValues(alpha: 0.4),
-                ],
+                colors: [Colors.white, AppColors.mint],
               ),
-            ),
-          ),
-          for (final f in const [0.82, 0.68])
-            Container(
-              width: size * f,
-              height: size * f,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: ring),
-              ),
-            ),
-          Container(
-            width: size * 0.42,
-            height: size * 0.42,
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurfaceElevated : Colors.white,
-              borderRadius: BorderRadius.circular(size * 0.14),
+              borderRadius: BorderRadius.circular(32),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.2),
+                  color: Colors.black.withValues(alpha: 0.25),
                   blurRadius: 30,
-                  offset: const Offset(0, 12),
+                  offset: const Offset(0, 14),
                 ),
               ],
             ),
             alignment: Alignment.center,
-            child: AppSvgIcon(
-              iconPath,
-              size: size * 0.18,
-              color: isDark ? AppColors.softGold : AppColors.primary,
-            ),
+            child: AppSvgIcon(iconPath, size: 52, color: AppColors.primary),
           ),
-          Positioned(
-            top: size * 0.1,
+          const Positioned(
+            top: -4,
             left: 0,
-            child: _FloatChip(
-              icon: Icons.mic_rounded,
-              label: 'Top reciters',
-              isDark: isDark,
-            ),
+            child: _FloatChip(icon: Icons.mic_rounded, label: 'Top reciters'),
           ),
-          Positioned(
-            bottom: size * 0.1,
+          const Positioned(
+            bottom: -4,
             right: 0,
             child: _FloatChip(
               icon: Icons.cloud_download_rounded,
               label: 'Available offline',
               gold: true,
-              isDark: isDark,
             ),
           ),
         ],
@@ -427,31 +456,26 @@ class _FloatChip extends StatelessWidget {
   const _FloatChip({
     required this.icon,
     required this.label,
-    required this.isDark,
     this.gold = false,
   });
 
   final IconData icon;
   final String label;
-  final bool isDark;
   final bool gold;
 
   @override
   Widget build(BuildContext context) {
     final accent = gold ? AppColors.gold : AppColors.primary;
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
+      padding: const EdgeInsets.fromLTRB(8, 7, 16, 7),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: AppColors.mint,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-        ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.12),
+            color: Colors.black.withValues(alpha: 0.22),
             blurRadius: 16,
-            offset: const Offset(0, 6),
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -463,7 +487,7 @@ class _FloatChip extends StatelessWidget {
             height: 28,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: accent.withValues(alpha: 0.15),
+              color: accent.withValues(alpha: 0.2),
             ),
             child: Icon(icon, size: 16, color: accent),
           ),
@@ -472,8 +496,8 @@ class _FloatChip extends StatelessWidget {
             label,
             style: AppTextStyles.body(context).copyWith(
               fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : AppColors.darkText,
+              fontWeight: FontWeight.w700,
+              color: AppColors.darkText,
             ),
           ),
         ],
