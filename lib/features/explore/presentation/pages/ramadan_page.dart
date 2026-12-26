@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:printing/printing.dart';
 
+import '../../../../app/di/injection_container.dart';
+import '../../../../app/reminders/azan_service.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_text_styles.dart';
@@ -9,6 +11,7 @@ import '../../../../core/shared/widgets/responsive_center.dart';
 import '../../domain/entities/prayer_query.dart';
 import '../../domain/entities/ramadan_timetable.dart';
 import '../bloc/ramadan/ramadan_cubit.dart';
+import '../widgets/azan_card.dart';
 import '../widgets/explore_status_views.dart';
 import '../widgets/ramadan_pdf.dart';
 import 'explore_common.dart';
@@ -77,6 +80,11 @@ class _CalendarState extends State<_Calendar> {
     return widget.timetable.days.indexWhere((d) => d.date == today);
   }
 
+  AzanService? get _alarms =>
+      AzanService.isSupported && sl.isRegistered<AzanService>()
+      ? sl<AzanService>()
+      : null;
+
   /// Opens the system print screen ("Save as PDF") or the share sheet.
   Future<void> _export({required bool share}) async {
     final t = widget.timetable;
@@ -93,6 +101,18 @@ class _CalendarState extends State<_Calendar> {
           name: name,
           onLayout: (_) => ramadanPdf(t, widget.query),
         );
+        // Downloading the calendar also sets its Sehri and Iftar reminders.
+        final alarms = _alarms;
+        if (alarms != null) {
+          await alarms.enableRamadan(widget.query);
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                alarms.problem ?? 'Sehri & Iftar reminders are on.',
+              ),
+            ),
+          );
+        }
       }
     } catch (_) {
       messenger.showSnackBar(
@@ -133,6 +153,10 @@ class _CalendarState extends State<_Calendar> {
           ],
         ),
         const SizedBox(height: 14),
+        if (_alarms case final alarms?) ...[
+          RamadanReminderCard(service: alarms, query: widget.query),
+          const SizedBox(height: 14),
+        ],
         _MonthGrid(
           days: t.days,
           selected: _selected,
@@ -140,15 +164,43 @@ class _CalendarState extends State<_Calendar> {
           onSelect: (i) => setState(() => _selected = i),
         ),
         _DayDetail(day: selected),
-        sectionTitle(context, 'Suhoor & Iftar'),
-        for (final (i, d) in t.days.indexed) ...[
-          if (d.third.isNotEmpty && (i == 0 || t.days[i - 1].third != d.third))
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-              child: Text(d.third, style: AppTextStyles.caption(context)),
+        const SizedBox(height: 14),
+        // The whole month, folded away until asked for.
+        ToolCard(
+          padding: EdgeInsets.zero,
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Material(
+            type: MaterialType.transparency,
+            child: ExpansionTile(
+              title: Text(
+                'Suhoor & Iftar',
+                style: AppTextStyles.headingSmall(context),
+              ),
+              subtitle: Text(
+                'All ${t.days.length} days',
+                style: AppTextStyles.caption(context),
+              ),
+              shape: const Border(),
+              collapsedShape: const Border(),
+              childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, d) in t.days.indexed) ...[
+                  if (d.third.isNotEmpty &&
+                      (i == 0 || t.days[i - 1].third != d.third))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                      child: Text(
+                        d.third,
+                        style: AppTextStyles.caption(context),
+                      ),
+                    ),
+                  _DayRow(day: d, today: i == _todayIndex),
+                ],
+              ],
             ),
-          _DayRow(day: d, today: i == _todayIndex),
-        ],
+          ),
+        ),
         Text(
           'Dates follow the Umm al-Qura calendar and may differ by a day or '
           'two from local moon sighting.',

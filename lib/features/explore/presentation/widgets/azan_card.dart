@@ -90,3 +90,55 @@ class _AzanCardState extends State<AzanCard> {
     );
   }
 }
+
+/// Turns the Sehri and Iftar azan on or off for Ramadan.
+class RamadanReminderCard extends StatelessWidget {
+  const RamadanReminderCard({
+    super.key,
+    required this.service,
+    required this.query,
+  });
+
+  final AzanService service;
+  final PrayerQuery query;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: service,
+    builder: (context, _) => ToolCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Sehri & Iftar reminder',
+                  style: AppTextStyles.headingSmall(context),
+                ),
+              ),
+              Switch(
+                value: service.ramadanEnabled,
+                onChanged: (on) => on
+                    ? service.enableRamadan(query)
+                    : service.disableRamadan(),
+              ),
+            ],
+          ),
+          Text(
+            service.ramadanEnabled
+                ? 'The azan plays at every Sehri end and Iftar of Ramadan in '
+                      '${service.ramadanQuery.location.name}.'
+                : 'Hear the azan at Sehri end and Iftar throughout Ramadan.',
+            style: AppTextStyles.caption(context),
+          ),
+          if (service.ramadanEnabled)
+            if (service.problem case final problem?) ...[
+              const SizedBox(height: 8),
+              Text(problem, style: AppTextStyles.body(context)),
+            ],
+        ],
+      ),
+    ),
+  );
+}

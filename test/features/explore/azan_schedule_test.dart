@@ -28,4 +28,28 @@ void main() {
       },
     ]);
   });
+
+  test('Ramadan alarms are Sehri and Iftar on Ramadan days only', () {
+    Map<String, Object> day(String date) => {
+      'date': date,
+      'prayer_datetimes': {
+        'fajr': '${date}T05:19:00+06:00',
+        'dhuhr': '${date}T12:13:00+06:00',
+        'maghrib': '${date}T17:49:00+06:00',
+      },
+    };
+    final alarms = AzanService.ramadanAlarmsFrom(
+      {
+        'days': [day('2027-02-07'), day('2027-02-08')],
+      },
+      {'2027-02-08'},
+      DateTime.parse('2027-02-01T00:00:00+06:00'),
+    );
+
+    expect(alarms.map((a) => a['prayer']), ['sehri', 'iftar']);
+    expect(
+      alarms.last['at'],
+      DateTime.parse('2027-02-08T17:49:00+06:00').millisecondsSinceEpoch,
+    );
+  });
 }

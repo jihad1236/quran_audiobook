@@ -140,6 +140,8 @@ class _PrayerContentState extends State<_PrayerContent> {
     final extras = [
       if (AzanService.isSupported && sl.isRegistered<AzanService>())
         AzanCard(service: sl<AzanService>(), query: widget.query),
+      if (AzanService.isSupported && sl.isRegistered<AzanService>())
+        RamadanReminderCard(service: sl<AzanService>(), query: widget.query),
     ];
     return LayoutBuilder(
       builder: (context, c) {
