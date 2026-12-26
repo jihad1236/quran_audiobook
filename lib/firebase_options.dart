@@ -62,6 +62,6 @@ class DefaultFirebaseOptions {
     messagingSenderId: '850314718527',
     projectId: 'quranaudiobook-1a296',
     storageBucket: 'quranaudiobook-1a296.firebasestorage.app',
-    iosBundleId: 'com.example.quranAudiobook',
+    iosBundleId: 'com.jihad.quranaudiobook',
   );
 }
