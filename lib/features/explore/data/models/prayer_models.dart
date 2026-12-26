@@ -30,7 +30,10 @@ class PrayerTimesModel extends PrayerTimes {
     return PrayerTimesModel(
       times: {for (final e in times.entries) e.key: '${e.value}'},
       datetimes: datetimes,
-      nextPrayer: status?['next_prayer'] as String?,
+      // After Isha the API answers "none": tomorrow's Fajr is next.
+      nextPrayer: status?['next_prayer'] == 'none'
+          ? 'fajr'
+          : status?['next_prayer'] as String?,
       minutesUntilNext: (status?['minutes_until_next'] as num?)?.toInt(),
       fetchedAt: fetchedAt,
     );
@@ -110,6 +113,13 @@ class RamadanDayModel extends RamadanDay {
     required super.date,
     required super.suhoorEnds,
     required super.iftar,
+    super.hijriDate,
+    super.third,
+    super.fajr,
+    super.sunrise,
+    super.dhuhr,
+    super.asr,
+    super.isha,
   });
 
   factory RamadanDayModel.fromJson(Json json) => RamadanDayModel(
@@ -117,6 +127,13 @@ class RamadanDayModel extends RamadanDay {
     date: '${json['date']}',
     suhoorEnds: '${json['suhoor_ends']}',
     iftar: '${json['iftar']}',
+    hijriDate: '${json['hijri_date'] ?? ''}',
+    third: '${json['third'] ?? ''}',
+    fajr: '${json['fajr'] ?? ''}',
+    sunrise: '${json['sunrise'] ?? ''}',
+    dhuhr: '${json['dhuhr'] ?? ''}',
+    asr: '${json['asr'] ?? ''}',
+    isha: '${json['isha'] ?? ''}',
   );
 }
 

@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 
 import '../../reminders/azan_service.dart';
+import '../../../core/location/device_location.dart';
 import '../../../features/explore/data/datasources/prayer_remote_datasource.dart';
 import '../../../features/explore/data/datasources/random_ayah_remote_datasource.dart';
 import '../../../features/explore/data/datasources/zakat_remote_datasource.dart';
@@ -24,7 +25,14 @@ import '../../../features/explore/presentation/bloc/zakat/zakat_cubit.dart';
 /// Explore hub, prayer/Qibla/Ramadan and zakat dependencies.
 void registerExploreModule(GetIt sl) {
   sl
-    ..registerLazySingleton(() => AzanService(sl(), sl()))
+    ..registerLazySingleton(() => DeviceLocation(sl()))
+    ..registerLazySingleton(
+      () => AzanService(
+        sl(),
+        sl(),
+        locate: () => sl<DeviceLocation>().current(prompt: false),
+      ),
+    )
     // data sources
     ..registerLazySingleton<PrayerRemoteDataSource>(
       () => PrayerRemoteDataSourceImpl(sl()),
@@ -49,7 +57,9 @@ void registerExploreModule(GetIt sl) {
     ..registerLazySingleton(() => CalculateUshr(sl()))
     ..registerLazySingleton(() => GetRandomAyah(sl()))
     // blocs (screen-scoped)
-    ..registerFactory(() => PrayerCubit(sl()))
+    ..registerFactory(
+      () => PrayerCubit(sl(), locate: sl<DeviceLocation>().current),
+    )
     ..registerFactory(() => RamadanCubit(sl()))
     ..registerFactory(() => RandomAyahCubit(sl()))
     ..registerFactory(() => ZakatCubit(sl(), sl(), sl()));

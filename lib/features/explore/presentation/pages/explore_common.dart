@@ -98,11 +98,6 @@ class HeroCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Alignment circleAlignment;
 
-  static final _blurFilter = ImageFilter.blur(
-    sigmaX: 6,
-    sigmaY: 6,
-    tileMode: TileMode.mirror,
-  );
   static final _radius = BorderRadius.circular(28);
   static final _shadow = [
     BoxShadow(
@@ -124,27 +119,19 @@ class HeroCard extends StatelessWidget {
         borderRadius: _radius,
         child: Stack(
           children: [
+            // The artwork's right side: the mandala, fading into plain green
+            // on the left.
             Positioned.fill(
-              child: RepaintBoundary(
-                child: ImageFiltered(
-                  imageFilter: _blurFilter,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      image: DecorationImage(
-                        image: AppBackgrounds.playerMandala,
-                        colorFilter: ColorFilter.mode(
-                          Colors.black.withValues(alpha: 0.25),
-                          BlendMode.darken,
-                        ),
-                        fit: BoxFit.cover,
-                        alignment: Alignment.centerRight,
-                      ),
-                    ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  image: DecorationImage(
+                    image: AppBackgrounds.playerMandala,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.centerRight,
                   ),
                 ),
               ),
             ),
-
             Padding(padding: padding, child: child),
           ],
         ),
@@ -412,4 +399,43 @@ class SubmitSearch extends StatelessWidget {
       ),
     );
   }
+}
+
+final _timePattern = RegExp(
+  r'(\d{1,2}):(\d{2})(?:\s*(AM|PM))?',
+  caseSensitive: false,
+);
+
+/// Converts 24-hour (or 12-hour) strings like `18:45` or `05:12` to `6:45 PM`.
+String format12Hour(String raw) {
+  final m = _timePattern.firstMatch(raw.trim());
+  if (m == null) return raw;
+  final hour = int.parse(m.group(1)!);
+  final minute = m.group(2)!;
+  final existingPeriod = m.group(3)?.toUpperCase();
+  if (existingPeriod != null) {
+    final displayHour = hour == 0 ? 12 : (hour > 12 ? hour - 12 : hour);
+    return '$displayHour:$minute $existingPeriod';
+  }
+  final period = hour >= 12 ? 'PM' : 'AM';
+  final displayHour = hour % 12 == 0 ? 12 : hour % 12;
+  return '$displayHour:$minute $period';
+}
+
+const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _months = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+/// `Mon` for an ISO date, or empty when it cannot be read.
+String weekdayName(String iso) {
+  final d = DateTime.tryParse(iso);
+  return d == null ? '' : _weekdays[d.weekday - 1];
+}
+
+/// `8 Feb` for an ISO date; the text itself when it cannot be read.
+String shortDate(String iso) {
+  final d = DateTime.tryParse(iso);
+  return d == null ? iso : '${d.day} ${_months[d.month - 1]}';
 }

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/constants/storage_keys.dart';
+import '../../core/location/device_location.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/storage/local_storage.dart';
@@ -13,8 +14,13 @@ import '../../features/explore/domain/entities/prayer_query.dart';
 /// Downloads prayer times and hands them to the Android alarm scheduler, which
 /// plays the azan even when the app is closed.
 class AzanService extends ChangeNotifier {
-  AzanService(this._api, this._storage, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now {
+  AzanService(
+    this._api,
+    this._storage, {
+    DateTime Function()? clock,
+    Future<PrayerLocation?> Function()? locate,
+  }) : _clock = clock ?? DateTime.now,
+       _locate = locate {
     _restore();
   }
 
@@ -27,6 +33,7 @@ class AzanService extends ChangeNotifier {
   final ApiClient _api;
   final LocalStorage _storage;
   final DateTime Function() _clock;
+  final Future<PrayerLocation?> Function()? _locate;
 
   bool _enabled = false;
   Set<String> _selected = prayers.toSet();
@@ -79,6 +86,15 @@ class AzanService extends ChangeNotifier {
     final ticket = ++_request;
     String? problem;
     try {
+      // Follows the user when the alarms are set for the device's position.
+      if (_query.location.name == DeviceLocation.name) {
+        final here = await _locate?.call();
+        if (ticket != _request) return;
+        if (here != null && here != _query.location) {
+          _query = _query.copyWith(location: here);
+          await _save();
+        }
+      }
       final now = _clock();
       final months = [
         DateTime(now.year, now.month),
@@ -138,10 +154,17 @@ class AzanService extends ChangeNotifier {
     _enabled = json['enabled'] as bool;
     _selected = {...(json['prayers'] as List).cast<String>()};
     _query = PrayerQuery(
-      location: prayerLocations.firstWhere(
-        (l) => l.name == json['city'],
-        orElse: () => prayerLocations.first,
-      ),
+      location: json['city'] == DeviceLocation.name
+          ? PrayerLocation(
+              DeviceLocation.name,
+              (json['lat'] as num).toDouble(),
+              (json['lng'] as num).toDouble(),
+              json['timezone'] as String,
+            )
+          : prayerLocations.firstWhere(
+              (l) => l.name == json['city'],
+              orElse: () => prayerLocations.first,
+            ),
       method: json['method'] as String,
       madhab: json['madhab'] as String,
     );
@@ -155,6 +178,9 @@ class AzanService extends ChangeNotifier {
         'enabled': _enabled,
         'prayers': _selected.toList(),
         'city': _query.location.name,
+        'lat': _query.location.lat,
+        'lng': _query.location.lng,
+        'timezone': _query.location.timezone,
         'method': _query.method,
         'madhab': _query.madhab,
       }),

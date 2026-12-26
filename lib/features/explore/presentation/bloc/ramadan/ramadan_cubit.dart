@@ -30,12 +30,29 @@ class RamadanCubit extends Cubit<RamadanState> {
   final GetRamadanTimetable _getTimetable;
   final DateTime Function() _clock;
   PrayerQuery? _query;
+  int? _year;
+  int _request = 0;
 
-  Future<void> load(PrayerQuery query) async {
+  /// Loads the Ramadan of [year], or else the current or upcoming one.
+  Future<void> load(PrayerQuery query, {int? year}) async {
     _query = query;
+    _year = year;
+    final ticket = ++_request;
     emit(const RamadanState(status: RamadanStatus.loading));
-    final result = await _getTimetable(RamadanParams(query, _clock().year));
-    if (isClosed) return;
+    final now = _clock();
+    var result = await _getTimetable(RamadanParams(query, year ?? now.year));
+    // Once this year's Ramadan is over, show next year's.
+    final over =
+        year == null &&
+        result.fold((_) => false, (t) {
+          final end = DateTime.tryParse(t.end);
+          return end != null &&
+              end.isBefore(DateTime(now.year, now.month, now.day));
+        });
+    if (over) {
+      result = await _getTimetable(RamadanParams(query, now.year + 1));
+    }
+    if (isClosed || ticket != _request) return;
     emit(
       result.fold(
         (f) => RamadanState(
@@ -49,6 +66,6 @@ class RamadanCubit extends Cubit<RamadanState> {
 
   Future<void> retry() {
     final q = _query;
-    return q == null ? Future.value() : load(q);
+    return q == null ? Future.value() : load(q, year: _year);
   }
 }

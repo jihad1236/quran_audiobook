@@ -1,13 +1,10 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injection_container.dart';
 import '../../../../app/reminders/azan_service.dart';
-import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/shared/widgets/responsive_center.dart';
@@ -21,8 +18,7 @@ import '../widgets/azan_card.dart';
 import '../widgets/explore_status_views.dart';
 import 'explore_common.dart';
 
-/// Prayer times, Qibla, Hijri date, moon and Ramadan timetable. Needs a
-/// [PrayerCubit] above it.
+/// Today's prayer schedule and the azan alarm. Needs a [PrayerCubit] above it.
 class PrayerPage extends StatefulWidget {
   const PrayerPage({super.key});
 
@@ -144,9 +140,6 @@ class _PrayerContentState extends State<_PrayerContent> {
     final extras = [
       if (AzanService.isSupported && sl.isRegistered<AzanService>())
         AzanCard(service: sl<AzanService>(), query: widget.query),
-      _QiblaCard(qibla: d.qibla),
-      _MoonCard(moon: d.moon),
-      _RamadanLink(query: widget.query),
     ];
     return LayoutBuilder(
       builder: (context, c) {
@@ -194,27 +187,6 @@ class _PrayerContentState extends State<_PrayerContent> {
 String _countdownLabel(Duration d) =>
     d.inSeconds <= 0 ? 'now' : 'in ${PrayerTimes.formatCountdown(d)}';
 
-final _timePattern = RegExp(
-  r'(\d{1,2}):(\d{2})(?:\s*(AM|PM))?',
-  caseSensitive: false,
-);
-
-/// Converts 24-hour (or 12-hour) strings like `18:45` or `05:12` to `6:45 PM`.
-String _format12Hour(String raw) {
-  final m = _timePattern.firstMatch(raw.trim());
-  if (m == null) return raw;
-  final hour = int.parse(m.group(1)!);
-  final minute = m.group(2)!;
-  final existingPeriod = m.group(3)?.toUpperCase();
-  if (existingPeriod != null) {
-    final displayHour = hour == 0 ? 12 : (hour > 12 ? hour - 12 : hour);
-    return '$displayHour:$minute $existingPeriod';
-  }
-  final period = hour >= 12 ? 'PM' : 'AM';
-  final displayHour = hour % 12 == 0 ? 12 : hour % 12;
-  return '$displayHour:$minute $period';
-}
-
 class _Selectors extends StatelessWidget {
   const _Selectors({required this.query});
   final PrayerQuery query;
@@ -222,13 +194,14 @@ class _Selectors extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<PrayerCubit>();
+    final here = cubit.state.deviceLocation;
     return Wrap(
       spacing: 8,
       runSpacing: 4,
       children: [
         _Drop<PrayerLocation>(
           value: query.location,
-          items: prayerLocations,
+          items: [?here, ...prayerLocations],
           label: (c) => c.name,
           onChanged: cubit.selectLocation,
         ),
@@ -244,6 +217,22 @@ class _Selectors extends StatelessWidget {
           label: (c) => c,
           onChanged: cubit.selectMadhab,
         ),
+        if (here == null)
+          TextButton.icon(
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              if (await cubit.useDeviceLocation()) return;
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Turn on location and allow it for this app, then retry.',
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.my_location_rounded),
+            label: const Text('Use my location'),
+          ),
       ],
     );
   }
@@ -289,7 +278,7 @@ class _NextPrayerHero extends StatelessWidget {
                   valueListenable: remaining,
                   builder: (_, left, _) => Text(
                     '${_countdownLabel(left)}'
-                    '${nextTime != null ? ' · ${_format12Hour(nextTime)}' : ''}',
+                    '${nextTime != null ? ' · ${format12Hour(nextTime)}' : ''}',
                     style: const TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ),
@@ -417,121 +406,7 @@ class _PrayerRow extends StatelessWidget {
               ],
             ),
           ),
-          Text(
-            _format12Hour(time),
-            style: AppTextStyles.headingMedium(context),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _QiblaCard extends StatelessWidget {
-  const _QiblaCard({required this.qibla});
-  final QiblaInfo qibla;
-
-  @override
-  Widget build(BuildContext context) {
-    return ToolCard(
-      child: Row(
-        children: [
-          SizedBox(
-            width: 84,
-            height: 84,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.mint, width: 4),
-                  ),
-                ),
-                Transform.rotate(
-                  angle: qibla.direction.toDouble() * math.pi / 180,
-                  child: const Icon(
-                    Icons.navigation_rounded,
-                    size: 54,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Qibla ${qibla.direction}° (${qibla.compassBearing})',
-                  style: AppTextStyles.headingSmall(context),
-                ),
-                Text(
-                  '${qibla.distanceKm} km to the Kaaba\n'
-                  'Measured from true north.',
-                  style: AppTextStyles.caption(context),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MoonCard extends StatelessWidget {
-  const _MoonCard({required this.moon});
-  final MoonInfo moon;
-
-  @override
-  Widget build(BuildContext context) {
-    return ToolCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '🌙 ${moon.phase} • ${moon.illuminationPct}% lit',
-            style: AppTextStyles.headingSmall(context),
-          ),
-          Text(
-            'Moon age ${moon.ageDays} days • next new moon ${moon.nextNewMoon}',
-            style: AppTextStyles.caption(context),
-          ),
-          if (moon.hasNextEvent) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Next event: ${moon.nextEventName} — ${moon.nextEventHijriDate}',
-              style: AppTextStyles.body(context),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _RamadanLink extends StatelessWidget {
-  const _RamadanLink({required this.query});
-  final PrayerQuery query;
-
-  @override
-  Widget build(BuildContext context) {
-    return ToolCard(
-      onTap: () => context.push(RouteNames.ramadan, extra: query),
-      child: Row(
-        children: [
-          const GradientIcon(Icons.nights_stay_rounded, size: 40),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'Ramadan timetable (Suhoor & Iftar)',
-              style: AppTextStyles.headingSmall(context),
-            ),
-          ),
-          const Icon(Icons.chevron_right_rounded),
+          Text(format12Hour(time), style: AppTextStyles.headingMedium(context)),
         ],
       ),
     );

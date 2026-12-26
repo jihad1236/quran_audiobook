@@ -138,7 +138,7 @@ void main() {
         ),
       );
       expect(find.textContaining('Ramadan 1448 AH'), findsOneWidget);
-      expect(find.textContaining('Iftar 17:49'), findsOneWidget);
+      expect(find.text('Download PDF'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

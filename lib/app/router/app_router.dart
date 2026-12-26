@@ -21,8 +21,8 @@ import '../../features/explore/presentation/bloc/hub/random_ayah_cubit.dart';
 import '../../features/explore/presentation/bloc/prayer/prayer_cubit.dart';
 import '../../features/explore/presentation/bloc/ramadan/ramadan_cubit.dart';
 import '../../features/explore/presentation/bloc/zakat/zakat_cubit.dart';
-import '../../features/explore/domain/entities/prayer_query.dart';
-import '../../features/explore/presentation/pages/ramadan_page.dart';
+import '../../features/explore/presentation/pages/dashboard_tool_page.dart';
+import '../../features/explore/presentation/pages/ramadan_here_page.dart';
 import '../../features/explore/presentation/pages/duas_page.dart';
 import '../../features/explore/presentation/pages/explore_hub_page.dart';
 import '../../features/explore/presentation/pages/hadith_page.dart';
@@ -50,6 +50,7 @@ import '../../features/splash/presentation/bloc/splash_cubit.dart';
 import 'app_transitions.dart';
 import 'route_guards.dart';
 import 'route_names.dart';
+import '../../core/location/device_location.dart';
 import 'router_refresh.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
@@ -227,13 +228,25 @@ GoRouter createAppRouter({
     GoRoute(
       path: RouteNames.ramadan,
       parentNavigatorKey: rootNavigatorKey,
-      builder: (_, state) => BlocProvider(
+      builder: (_, _) => BlocProvider(
         create: (_) => sl<RamadanCubit>(),
-        child: RamadanPage(
-          query: state.extra is PrayerQuery
-              ? state.extra! as PrayerQuery
-              : PrayerQuery.initial,
-        ),
+        child: RamadanHerePage(locate: sl<DeviceLocation>().current),
+      ),
+    ),
+    GoRoute(
+      path: RouteNames.qibla,
+      parentNavigatorKey: rootNavigatorKey,
+      builder: (_, _) => BlocProvider(
+        create: (_) => sl<PrayerCubit>(),
+        child: const QiblaPage(),
+      ),
+    ),
+    GoRoute(
+      path: RouteNames.moon,
+      parentNavigatorKey: rootNavigatorKey,
+      builder: (_, _) => BlocProvider(
+        create: (_) => sl<PrayerCubit>(),
+        child: const MoonPage(),
       ),
     ),
     GoRoute(
