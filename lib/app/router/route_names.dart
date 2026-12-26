@@ -23,6 +23,7 @@ abstract final class RouteNames {
   static const memorization = '/memorization';
   static const progress = '/progress';
   static const settings = '/settings';
+  static const privacy = '/privacy';
   static const prayer = '/tools/prayer';
   static const zakat = '/tools/zakat';
   static const ramadan = '/tools/ramadan';

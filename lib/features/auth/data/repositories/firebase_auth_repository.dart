@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../../../core/sync/sync_sections.dart';
 import '../../../../core/utils/logger.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -126,6 +127,65 @@ class FirebaseAuthRepository implements AuthRepository {
     await _auth.signOut();
   }
 
+  @override
+  Future<void> reauthenticate({String? password}) => _guard(() async {
+    final user = _auth.currentUser;
+    if (user == null) throw const AuthException('Please sign in again.');
+    final AuthCredential credential;
+    if (password != null) {
+      credential = EmailAuthProvider.credential(
+        email: user.email!,
+        password: password,
+      );
+    } else {
+      final google = GoogleSignIn.instance;
+      await (_googleInit ??= google.initialize());
+      final account = await google.authenticate();
+      credential = GoogleAuthProvider.credential(
+        idToken: account.authentication.idToken,
+      );
+    }
+    await user.reauthenticateWithCredential(credential);
+  });
+
+  @override
+  Future<void> deleteAccount() => _guard(() async {
+    final user = _auth.currentUser;
+    if (user == null) throw const AuthException('Please sign in again.');
+    const timeout = Duration(seconds: 20);
+    final profile = _db.collection('users').doc(user.uid);
+    // First, so that rules without delete permission fail before any data goes.
+    await profile.delete().timeout(timeout);
+    for (final name in userCollections) {
+      final docs =
+          (await profile
+                  .collection(name)
+                  .get(const GetOptions(source: Source.server))
+                  .timeout(timeout))
+              .docs;
+      // Firestore rejects batches with more than 500 operations.
+      for (var i = 0; i < docs.length; i += 450) {
+        final batch = _db.batch();
+        for (final doc in docs.skip(i).take(450)) {
+          batch.delete(doc.reference);
+        }
+        await batch.commit().timeout(timeout);
+      }
+    }
+    final usedGoogle = user.providerData.any(
+      (p) => p.providerId == 'google.com',
+    );
+    await user.delete();
+    if (usedGoogle) {
+      try {
+        await (_googleInit ??= GoogleSignIn.instance.initialize());
+        await GoogleSignIn.instance.disconnect();
+      } catch (e) {
+        logDebug('Google disconnect skipped: $e');
+      }
+    }
+  });
+
   /// Creates `users/{uid}` on first sign-in, then only refreshes the login time.
   /// Best effort: being offline or a rules problem must not block sign-in.
   Future<void> _saveProfile(User user, {String? username}) async {
@@ -191,6 +251,7 @@ class FirebaseAuthRepository implements AuthRepository {
     'network-request-failed' => 'No internet connection.',
     'operation-not-allowed' => 'This sign-in method is not enabled.',
     'requires-recent-login' => 'Please sign in again to continue.',
+    'user-mismatch' => 'Please choose the account you are signed in with.',
     _ => 'Something went wrong. Please try again.',
   };
 }
