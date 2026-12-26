@@ -23,7 +23,8 @@ class BookmarksBloc extends Bloc<BookmarksEvent, BookmarksState> {
     required RemoveBookmark removeBookmark,
     required UpdateBookmarkNote updateBookmarkNote,
     required SaveBookmarks saveBookmarks,
-  }) : _toggle = toggleBookmark,
+  }) : _get = getBookmarks,
+       _toggle = toggleBookmark,
        _remove = removeBookmark,
        _updateNote = updateBookmarkNote,
        _save = saveBookmarks,
@@ -32,12 +33,18 @@ class BookmarksBloc extends Bloc<BookmarksEvent, BookmarksState> {
            getBookmarks().fold((_) => const [], (items) => items),
          ),
        ) {
+    on<ReloadBookmarksEvent>(
+      (_, emit) => emit(
+        state.copyWith(items: _get().fold((_) => const [], (items) => items)),
+      ),
+    );
     on<ToggleBookmarkAyatEvent>(_onToggle);
     on<RemoveBookmarkEvent>(_onRemove);
     on<UpdateBookmarkNoteEvent>(_onUpdateNote);
     on<FilterBookmarksCollectionEvent>(_onFilterCollection);
   }
 
+  final GetBookmarks _get;
   final ToggleBookmark _toggle;
   final RemoveBookmark _remove;
   final UpdateBookmarkNote _updateNote;

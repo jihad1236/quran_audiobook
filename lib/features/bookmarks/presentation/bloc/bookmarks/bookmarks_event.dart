@@ -35,3 +35,8 @@ class FilterBookmarksCollectionEvent extends BookmarksEvent {
   @override
   List<Object?> get props => [collection];
 }
+
+/// Reads storage again after the account changed.
+class ReloadBookmarksEvent extends BookmarksEvent {
+  const ReloadBookmarksEvent();
+}

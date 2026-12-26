@@ -7,14 +7,15 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import 'profile_decoration.dart';
 
-/// Password and log-out actions; hidden when nobody is signed in.
+/// Password and log-out for accounts, sign-in for guests.
 class AccountSection extends StatelessWidget {
   const AccountSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AuthCubit?>()?.state;
-    if (user == null) return const SizedBox.shrink();
+    final auth = context.watch<AuthCubit?>();
+    if (auth == null || !auth.isAvailable) return const SizedBox.shrink();
+    final user = auth.state;
     final error = Theme.of(context).colorScheme.error;
     return Container(
       margin: const EdgeInsets.only(top: 22),
@@ -24,50 +25,67 @@ class AccountSection extends StatelessWidget {
         type: MaterialType.transparency,
         child: Column(
           children: [
-            if (user.hasPassword)
+            if (user == null)
               ListTile(
-                leading: const Icon(Icons.lock_reset_rounded),
+                leading: const Icon(Icons.login_rounded),
                 title: Text(
-                  'Reset password',
+                  'Log in or sign up',
                   style: AppTextStyles.headingSmall(context),
                 ),
+                subtitle: const Text('Save your progress to your account'),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.push(RouteNames.resetPassword),
+                onTap: () => context.go(RouteNames.login),
+              )
+            else ...[
+              if (user.hasPassword)
+                ListTile(
+                  leading: const Icon(Icons.lock_reset_rounded),
+                  title: Text(
+                    'Reset password',
+                    style: AppTextStyles.headingSmall(context),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(RouteNames.resetPassword),
+                ),
+              ListTile(
+                leading: Icon(Icons.logout_rounded, color: error),
+                title: Text(
+                  'Log out',
+                  style: AppTextStyles.headingSmall(context)
+                      .copyWith(color: error),
+                ),
+                onTap: () => confirmSignOut(context),
               ),
-            ListTile(
-              leading: Icon(Icons.logout_rounded, color: error),
-              title: Text(
-                'Log out',
-                style: AppTextStyles.headingSmall(context)
-                    .copyWith(color: error),
-              ),
-              onTap: () => _confirmSignOut(context),
-            ),
+            ],
           ],
         ),
       ),
     );
   }
+}
 
-  Future<void> _confirmSignOut(BuildContext context) async {
-    final auth = context.read<AuthCubit>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text('You will need to sign in again to use the app.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Log out'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed ?? false) await auth.signOut();
-  }
+/// Asks first, then logs out and opens the sign-in screen.
+Future<void> confirmSignOut(BuildContext context) async {
+  final auth = context.read<AuthCubit>();
+  final router = GoRouter.of(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Log out?'),
+      content: const Text('Your data stays saved in your account.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Log out'),
+        ),
+      ],
+    ),
+  );
+  if (!(confirmed ?? false)) return;
+  await auth.signOut();
+  router.go(RouteNames.login);
 }

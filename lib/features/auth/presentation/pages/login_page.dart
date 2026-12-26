@@ -42,10 +42,18 @@ class _LoginPageState extends State<LoginPage> {
     return AuthScaffold(
       title: 'Welcome back',
       subtitle: 'Sign in to continue your recitation journey',
-      footer: AuthSwitchLink(
-        question: "Don't have an account?",
-        action: 'Sign up',
-        onPressed: busy ? null : () => context.go(RouteNames.signup),
+      footer: Column(
+        children: [
+          AuthSwitchLink(
+            question: "Don't have an account?",
+            action: 'Sign up',
+            onPressed: busy ? null : () => context.go(RouteNames.signup),
+          ),
+          TextButton(
+            onPressed: busy ? null : () => context.go(RouteNames.home),
+            child: const Text('Continue as guest'),
+          ),
+        ],
       ),
       child: Form(
         key: _form,

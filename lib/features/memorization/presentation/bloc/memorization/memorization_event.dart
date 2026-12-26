@@ -20,3 +20,8 @@ class AddMemorizationPlanEvent extends MemorizationEvent {
   @override
   List<Object?> get props => [item];
 }
+
+/// Reads storage again after the account changed.
+class ReloadMemorizationEvent extends MemorizationEvent {
+  const ReloadMemorizationEvent();
+}

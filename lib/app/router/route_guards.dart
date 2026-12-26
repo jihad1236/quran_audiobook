@@ -14,7 +14,8 @@ String? onboardingGuard(
   return isOnboardingCompleted() ? null : RouteNames.splash;
 }
 
-/// Signed-out users only see the auth screens; signed-in users skip them.
+/// Guests may use the whole app; only the password change needs an account.
+/// Signed-in users skip the auth screens.
 String? authRedirect(
   String path, {
   required bool isAvailable,
@@ -24,6 +25,6 @@ String? authRedirect(
   final isAuthPage =
       path == RouteNames.login || path.startsWith('${RouteNames.login}/');
   if (!isAvailable) return isAuthPage ? RouteNames.home : null;
-  if (!isSignedIn) return isAuthPage ? null : RouteNames.login;
-  return isAuthPage ? RouteNames.home : null;
+  if (isSignedIn) return isAuthPage ? RouteNames.home : null;
+  return path == RouteNames.resetPassword ? RouteNames.login : null;
 }

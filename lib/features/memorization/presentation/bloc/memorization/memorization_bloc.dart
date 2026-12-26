@@ -19,12 +19,18 @@ class MemorizationBloc extends Bloc<MemorizationEvent, MemorizationState> {
     required UpdateMemorizationStatus updateStatus,
     required AddMemorizationPlan addPlan,
     required SaveMemorizationPlans savePlans,
-  }) : _update = updateStatus,
+  }) : _get = getPlans,
+       _update = updateStatus,
        _add = addPlan,
        _save = savePlans,
        super(
          MemorizationState(items: getPlans().fold((_) => const [], (v) => v)),
        ) {
+    on<ReloadMemorizationEvent>(
+      (_, emit) => emit(
+        state.copyWith(items: _get().fold((_) => const [], (v) => v)),
+      ),
+    );
     on<UpdateMemorizationStatusEvent>(
       (e, emit) => _apply(emit, _update(state.items, e.id, e.status)),
     );
@@ -33,6 +39,7 @@ class MemorizationBloc extends Bloc<MemorizationEvent, MemorizationState> {
     );
   }
 
+  final GetMemorizationPlans _get;
   final UpdateMemorizationStatus _update;
   final AddMemorizationPlan _add;
   final SaveMemorizationPlans _save;

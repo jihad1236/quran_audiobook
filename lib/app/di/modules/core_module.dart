@@ -2,6 +2,7 @@ import '../../reminders/reminder_service.dart';
 
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show compute;
@@ -15,6 +16,8 @@ import '../../../core/network/network_info.dart';
 import '../../../core/storage/database_opener.dart';
 import '../../../core/storage/document_store.dart';
 import '../../../core/storage/local_storage.dart';
+import '../../../core/sync/cloud_store.dart';
+import '../../../core/sync/cloud_sync_service.dart';
 import '../../config/app_config.dart';
 
 dynamic _parseJson(String text) => jsonDecode(text);
@@ -34,7 +37,16 @@ Future<void> registerCoreModule(
     ..registerSingleton<SharedPreferences>(prefs)
     ..registerSingleton<DocumentStore>(store)
     ..registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(Connectivity()))
-    ..registerLazySingleton<LocalStorage>(() => SharedPrefsLocalStorage(sl()))
+    // Feature data sources write through the sync service, which mirrors
+    // the signed-in user's data to Firestore.
+    ..registerLazySingleton(
+      () => CloudSyncService(
+        local: SharedPrefsLocalStorage(sl()),
+        cloud: FirestoreCloudStore(() => FirebaseFirestore.instance),
+      ),
+      dispose: (s) => s.dispose(),
+    )
+    ..registerLazySingleton<LocalStorage>(() => sl<CloudSyncService>())
     ..registerLazySingleton(() => ReminderService(sl()))
     ..registerLazySingleton<Dio>(
       () =>

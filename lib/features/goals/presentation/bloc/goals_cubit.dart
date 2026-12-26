@@ -102,19 +102,22 @@ class GoalsCubit extends Cubit<GoalsState> {
     required UpdateReadingPosition updateReadingPosition,
     required SaveGoals saveGoals,
     DateTime Function()? clock,
-  }) : _increment = incrementGoal,
+  }) : _get = getGoals,
+       _increment = incrementGoal,
        _updatePosition = updateReadingPosition,
        _save = saveGoals,
        _clock = clock ?? DateTime.now,
-       super(
-         getGoals().fold(
-           (_) => const GoalsState(),
-           (s) => GoalsState.fromSnapshot(
-             _rolloverIfNeeded(s, (clock ?? DateTime.now)()),
-           ),
-         ),
-       );
+       super(_load(getGoals, (clock ?? DateTime.now)()));
 
+  static GoalsState _load(GetGoals getGoals, DateTime now) => getGoals().fold(
+    (_) => const GoalsState(),
+    (s) => GoalsState.fromSnapshot(_rolloverIfNeeded(s, now)),
+  );
+
+  /// Reads storage again after the account changed.
+  void reload() => emit(_load(_get, _clock()));
+
+  final GetGoals _get;
   final IncrementGoal _increment;
   final UpdateReadingPosition _updatePosition;
   final SaveGoals _save;

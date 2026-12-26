@@ -39,12 +39,7 @@ const _tools = <_Tool>[
     'Direction to the Kaaba',
     RouteNames.qibla,
   ),
-  _Tool(
-    Icons.brightness_3_rounded,
-    'Moon & Events',
-    'Hijri date, moon phase',
-    RouteNames.moon,
-  ),
+
   _Tool(
     Icons.format_quote_rounded,
     'Hadith',

@@ -7,14 +7,23 @@ import '../../domain/repositories/auth_repository.dart';
 
 /// App-wide session: the signed-in user, or null.
 class AuthCubit extends Cubit<AppUser?> {
-  AuthCubit(this._repository) : super(_repository.currentUser) {
+  AuthCubit(this._repository, {this.beforeSignOut})
+    : super(_repository.currentUser) {
     _subscription = _repository.userChanges().listen(emit);
   }
 
   final AuthRepository _repository;
+
+  /// Last chance to save the user's data while still signed in.
+  final Future<void> Function()? beforeSignOut;
   late final StreamSubscription<AppUser?> _subscription;
 
-  Future<void> signOut() => _repository.signOut();
+  bool get isAvailable => _repository.isAvailable;
+
+  Future<void> signOut() async {
+    await beforeSignOut?.call();
+    await _repository.signOut();
+  }
 
   @override
   Future<void> close() {

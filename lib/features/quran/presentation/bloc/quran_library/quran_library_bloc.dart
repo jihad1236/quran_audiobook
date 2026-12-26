@@ -16,7 +16,9 @@ class QuranLibraryBloc extends Bloc<QuranLibraryEvent, QuranLibraryState> {
     required this._saveFavorites,
     required this._saveRecents,
     List<SurahEntity> initialSurahs = const [],
-  }) : super(_initial(loadPrefs, initialSurahs)) {
+  }) : _loadPrefs = loadPrefs,
+       super(_initial(loadPrefs, initialSurahs)) {
+    on<ReloadLibraryPrefsEvent>(_onReloadPrefs);
     on<LoadSurahsEvent>(_onLoad);
     on<SearchSurahsEvent>(_onSearch);
     on<FilterSurahsEvent>(_onFilter);
@@ -26,6 +28,7 @@ class QuranLibraryBloc extends Bloc<QuranLibraryEvent, QuranLibraryState> {
   }
 
   final GetSurahs _getSurahs;
+  final LoadLibraryPrefs _loadPrefs;
   final SaveFavoriteSurahs _saveFavorites;
   final SaveRecentSurahs _saveRecents;
 
@@ -39,6 +42,24 @@ class QuranLibraryBloc extends Bloc<QuranLibraryEvent, QuranLibraryState> {
       filteredSurahs: initialSurahs,
       favoriteSurahIds: prefs.favorites,
       recentSurahIds: prefs.recents,
+    );
+  }
+
+  void _onReloadPrefs(
+    ReloadLibraryPrefsEvent event,
+    Emitter<QuranLibraryState> emit,
+  ) {
+    final prefs = _loadPrefs();
+    emit(
+      state.copyWith(
+        favoriteSurahIds: prefs.favorites,
+        recentSurahIds: prefs.recents,
+        filteredSurahs: _applyFilters(
+          state.allSurahs,
+          favorites: prefs.favorites,
+          recent: prefs.recents,
+        ),
+      ),
     );
   }
 

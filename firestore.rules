@@ -5,6 +5,13 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, create, update: if request.auth != null
                                   && request.auth.uid == userId;
+
+      // ...and their own data collections below it (bookmarks, memorization,
+      // daily_goals, reading_history, listening_history, and so on).
+      match /{collection}/{document} {
+        allow read, write: if request.auth != null
+                           && request.auth.uid == userId;
+      }
     }
   }
 }
