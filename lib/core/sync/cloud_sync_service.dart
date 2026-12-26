@@ -39,6 +39,7 @@ class CloudSyncService implements LocalStorage {
   Future<void> _queue = Future.value();
   Timer? _timer;
   String? _uid;
+  bool _paused = false;
 
   /// Emits when stored data was replaced and must be read again.
   Stream<void> get dataReplaced => _replaced.stream;
@@ -55,6 +56,24 @@ class CloudSyncService implements LocalStorage {
   Future<void> retry() => _queue = _queue
       .then((_) => _reconcile(_uid))
       .catchError((Object e) => logDebug('cloud sync failed: $e'));
+
+  /// Stops all uploads, so nothing is written back while the account is deleted.
+  Future<void> pause() async {
+    _paused = true;
+    _timer?.cancel();
+    _timer = null;
+    await _queue;
+  }
+
+  /// Uploads again. With [restore] the account survived a partial deletion, so
+  /// everything on this device is sent back.
+  Future<void> resume({bool restore = false}) async {
+    _paused = false;
+    if (restore && _uid != null && _local.getString(ownerKey) == _uid) {
+      await _setDirty({for (final section in sections) section.key});
+    }
+    await retry();
+  }
 
   @override
   String? getString(String key) => _local.getString(key);
@@ -83,7 +102,7 @@ class CloudSyncService implements LocalStorage {
     _timer?.cancel();
     _timer = null;
     final uid = _uid;
-    if (uid == null || _local.getString(ownerKey) != uid) return;
+    if (_paused || uid == null || _local.getString(ownerKey) != uid) return;
     for (final section in sections) {
       if (_dirty.contains(section.key)) await _push(uid, section);
     }

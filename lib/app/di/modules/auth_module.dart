@@ -21,7 +21,13 @@ void registerAuthModule(GetIt sl) {
             ),
     )
     ..registerLazySingleton(
-      () => AuthCubit(sl(), beforeSignOut: () => sl<CloudSyncService>().flush()),
+      () => AuthCubit(
+        sl(),
+        beforeSignOut: () => sl<CloudSyncService>().flush(),
+        beforeDelete: () => sl<CloudSyncService>().pause(),
+        afterDelete: (deleted) =>
+            sl<CloudSyncService>().resume(restore: !deleted),
+      ),
     )
     ..registerFactory(() => AuthFormCubit(sl()));
 }

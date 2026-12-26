@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
+import 'delete_account_dialog.dart';
 import 'profile_decoration.dart';
 
 /// Password and log-out for accounts, sign-in for guests.
@@ -56,7 +57,25 @@ class AccountSection extends StatelessWidget {
                 ),
                 onTap: () => confirmSignOut(context),
               ),
+              ListTile(
+                leading: Icon(Icons.delete_forever_rounded, color: error),
+                title: Text(
+                  'Delete account',
+                  style: AppTextStyles.headingSmall(context)
+                      .copyWith(color: error),
+                ),
+                onTap: () => showDeleteAccountDialog(context),
+              ),
             ],
+            ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(
+                'Privacy Policy',
+                style: AppTextStyles.headingSmall(context),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(RouteNames.privacy),
+            ),
           ],
         ),
       ),

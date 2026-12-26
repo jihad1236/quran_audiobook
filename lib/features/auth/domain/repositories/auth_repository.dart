@@ -41,4 +41,12 @@ abstract interface class AuthRepository {
   });
 
   Future<void> signOut();
+
+  /// Confirms it is really the owner, which deleting an account requires.
+  /// [password] is for email accounts; Google accounts show the account picker.
+  Future<void> reauthenticate({String? password});
+
+  /// Permanently removes the user's cloud data, then the account itself.
+  /// Call [reauthenticate] first.
+  Future<void> deleteAccount();
 }
