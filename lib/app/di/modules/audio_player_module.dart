@@ -43,6 +43,7 @@ void registerAudioPlayerModule(GetIt sl) {
       () => AudioPlayerBloc(
         engine: sl(),
         loadInitialPlayback: sl(),
+        getSurahs: sl<GetSurahs>(),
         getSurahAyats: sl<GetSurahAyats>(),
         resolveSource: sl(),
         savePreferences: sl(),

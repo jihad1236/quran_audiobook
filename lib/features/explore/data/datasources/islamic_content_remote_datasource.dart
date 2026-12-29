@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
+import '../../domain/entities/hadith_entity.dart';
 import '../models/asma_name_model.dart';
 import '../models/dua_model.dart';
 import '../models/hadith_model.dart';
@@ -9,11 +10,13 @@ import '../models/hadith_model.dart';
 abstract interface class IslamicContentRemoteDataSource {
   Future<List<HadithCollectionModel>> fetchHadithCollections();
   Future<HadithModel> fetchRandomHadith();
-  Future<List<HadithModel>> searchHadith(String query, {String? collection});
-  Future<List<HadithModel>> fetchHadithCollectionPage(
-    String collection,
-    int page,
-  );
+  Future<HadithPageData> searchHadith(
+    String query, {
+    String? collection,
+    int page = 1,
+  });
+  Future<HadithPageData> fetchHadithCollectionPage(String collection, int page);
+  Future<HadithModel> fetchHadithByNumber(String collection, String number);
 
   Future<List<DuaCategoryModel>> fetchDuaCategories();
   Future<DuaModel> fetchRandomDua();
@@ -46,28 +49,46 @@ class IslamicContentRemoteDataSourceImpl
   );
 
   @override
-  Future<List<HadithModel>> searchHadith(
+  Future<HadithPageData> searchHadith(
     String query, {
     String? collection,
-  }) async {
-    final d = await _api.getJson(
-      ApiEndpoints.hadithSearch,
-      query: {'q': query, 'limit': 30, 'collection': ?collection},
-    );
-    return compute(HadithModel.parseList, d['hadiths'] as List);
-  }
+    int page = 1,
+  }) => _hadithPage(ApiEndpoints.hadithSearch, {
+    'q': query,
+    'page': page,
+    'limit': 20,
+    'collection': ?collection,
+  });
 
   @override
-  Future<List<HadithModel>> fetchHadithCollectionPage(
+  Future<HadithPageData> fetchHadithCollectionPage(
     String collection,
     int page,
+  ) => _hadithPage(ApiEndpoints.hadithCollection(collection), {
+    'page': page,
+    'limit': 15,
+  });
+
+  @override
+  Future<HadithModel> fetchHadithByNumber(
+    String collection,
+    String number,
+  ) async => HadithModel.fromJson(
+    await _api.getJson(ApiEndpoints.hadithByNumber(collection, number)),
+  );
+
+  Future<HadithPageData> _hadithPage(
+    String path,
+    Map<String, dynamic> query,
   ) async {
-    final d = await _api.getJson(
-      ApiEndpoints.hadithCollection(collection),
-      query: {'page': page, 'limit': 15},
+    final d = await _api.getJson(path, query: query);
+    final pagination = d['pagination'] as Map;
+    return HadithPageData(
+      // Hadith bodies can be large: decode off the UI thread.
+      items: await compute(HadithModel.parseList, d['hadiths'] as List),
+      total: (pagination['total'] as num).toInt(),
+      hasNext: pagination['hasNext'] == true,
     );
-    // Hadith bodies can be large: decode off the UI thread.
-    return compute(HadithModel.parseList, d['hadiths'] as List);
   }
 
   @override

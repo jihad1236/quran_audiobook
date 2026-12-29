@@ -17,11 +17,14 @@ import 'package:quran_audiobook/features/quran/domain/entities/ayat_entity.dart'
 import 'package:quran_audiobook/features/quran/domain/entities/reciter_entity.dart';
 import 'package:quran_audiobook/features/quran/domain/entities/surah_entity.dart';
 import 'package:quran_audiobook/features/quran/domain/usecases/get_surah_ayats.dart';
+import 'package:quran_audiobook/features/quran/domain/usecases/get_surahs.dart';
 import 'package:quran_audiobook/core/usecase/usecase.dart';
 
 class MockLoadInitial extends Mock implements LoadInitialPlayback {}
 
 class MockGetSurahAyats extends Mock implements GetSurahAyats {}
+
+class MockGetSurahs extends Mock implements GetSurahs {}
 
 class MockResolve extends Mock implements ResolvePlaybackSource {}
 
@@ -73,6 +76,15 @@ const _surah = SurahEntity(
   totalAyat: 3,
 );
 
+SurahEntity _otherSurah(int id) => SurahEntity(
+  id: id,
+  nameArabic: 'ا',
+  nameEnglish: 'Surah $id',
+  nameBangla: 'ফা',
+  revelationType: RevelationType.makki,
+  totalAyat: 3,
+);
+
 AyatEntity _ayat(int n) => AyatEntity(
   id: n,
   surahId: 1,
@@ -96,6 +108,7 @@ void main() {
   late MockLoadInitial load;
   late MockGetSurahAyats getAyats;
   late MockResolve resolve;
+  late MockGetSurahs getSurahs;
   late MockSave save;
 
   setUpAll(() {
@@ -112,6 +125,13 @@ void main() {
     load = MockLoadInitial();
     getAyats = MockGetSurahAyats();
     resolve = MockResolve();
+    getSurahs = MockGetSurahs();
+    when(() => getSurahs(any())).thenAnswer(
+      (_) async => Right([
+        _surah,
+        for (final id in [2, 114]) _otherSurah(id),
+      ]),
+    );
     save = MockSave();
     when(() => save(any())).thenAnswer((_) async => const Right(unit));
     when(() => getAyats(any()))
@@ -125,6 +145,7 @@ void main() {
   AudioPlayerBloc build() => AudioPlayerBloc(
     engine: engine,
     loadInitialPlayback: load,
+    getSurahs: getSurahs,
     getSurahAyats: getAyats,
     resolveSource: resolve,
     savePreferences: save,
@@ -220,15 +241,103 @@ void main() {
   );
 
   blocTest<AudioPlayerBloc, AudioPlayerState>(
-    'next at the end stops in sequential mode',
+    'auto play and next/previous cross into neighbouring surahs',
     build: build,
     act: (b) async {
       b.add(const PlaySurahEvent(_surah, startAyatNumber: 3));
       await settle();
+      engine.completion.add(null);
+      await settle();
+      expect(b.state.currentSurah?.id, 2);
+      expect(b.state.currentAyat?.ayatNumber, 1);
+      expect(b.state.isPlaying, true);
+      b.add(const PreviousAyatEvent());
+      await settle();
+      expect(b.state.currentSurah?.id, 1);
+      expect(b.state.currentAyat?.ayatNumber, 3);
       b.add(const NextAyatEvent());
     },
     wait: const Duration(milliseconds: 20),
-    verify: (b) => expect(b.state.isPlaying, false),
+    verify: (b) {
+      expect(b.state.currentSurah?.id, 2);
+      expect(b.state.isPlaying, true);
+      expect(b.state.isLoading, false);
+    },
+  );
+
+  blocTest<AudioPlayerBloc, AudioPlayerState>(
+    'is active only while listening: paused stays, dismiss hides',
+    build: build,
+    act: (b) async {
+      expect(b.state.isActive, false);
+      b.add(const PlaySurahEvent(_surah));
+      await settle();
+      expect(b.state.isActive, true);
+      b.add(const TogglePlayPauseEvent());
+      await settle();
+      expect(b.state.isActive, true);
+      b.add(const DismissPlayerEvent());
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (b) {
+      expect(b.state.isActive, false);
+      expect(b.state.isPlaying, false);
+      expect(engine.calls.last, 'stop');
+    },
+  );
+
+  blocTest<AudioPlayerBloc, AudioPlayerState>(
+    'the last ayah of the Quran stops playback',
+    build: build,
+    act: (b) async {
+      b.add(PlaySurahEvent(_otherSurah(114), startAyatNumber: 3));
+      await settle();
+      engine.completion.add(null);
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (b) {
+      expect(b.state.isPlaying, false);
+      expect(b.state.isActive, false);
+    },
+  );
+
+  blocTest<AudioPlayerBloc, AudioPlayerState>(
+    'auto play off stops after the ayah; next still plays',
+    build: build,
+    act: (b) async {
+      b.add(const PlaySurahEvent(_surah));
+      await settle();
+      b.add(const ChangePlaybackModeEvent(PlaybackMode.individualAyat));
+      await settle();
+      expect(b.state.autoPlay, false);
+      engine.completion.add(null);
+      await settle();
+      expect(b.state.isPlaying, false);
+      expect(b.state.currentAyat?.ayatNumber, 1);
+      b.add(const NextAyatEvent());
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (b) {
+      expect(b.state.currentAyat?.ayatNumber, 2);
+      expect(b.state.isPlaying, true);
+    },
+  );
+
+  blocTest<AudioPlayerBloc, AudioPlayerState>(
+    'sleep at end of surah does not continue into the next one',
+    build: build,
+    act: (b) async {
+      b.add(const PlaySurahEvent(_surah, startAyatNumber: 3));
+      b.add(const SetSleepTimerEvent(1, atSurahEnd: true));
+      await settle();
+      engine.completion.add(null);
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (b) {
+      expect(b.state.currentSurah?.id, 1);
+      expect(b.state.isPlaying, false);
+      expect(b.state.sleepTimerMinutes, isNull);
+    },
   );
 
   blocTest<AudioPlayerBloc, AudioPlayerState>(

@@ -14,6 +14,8 @@ import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/bookmarks/presentation/pages/bookmarks_page.dart';
 import '../../features/downloads/presentation/pages/downloads_page.dart';
+import '../../features/profile/presentation/bloc/edit_profile_cubit.dart';
+import '../../features/profile/presentation/pages/edit_profile_page.dart';
 import '../../features/explore/presentation/bloc/asma_cubit.dart';
 import '../../features/explore/presentation/bloc/dua_cubit.dart';
 import '../../features/explore/presentation/bloc/hadith_cubit.dart';
@@ -111,6 +113,14 @@ GoRouter createAppRouter({
       path: RouteNames.resetPassword,
       parentNavigatorKey: rootNavigatorKey,
       builder: (_, _) => _authForm(const ResetPasswordPage()),
+    ),
+    GoRoute(
+      path: RouteNames.editProfile,
+      parentNavigatorKey: rootNavigatorKey,
+      builder: (_, _) => BlocProvider(
+        create: (_) => EditProfileCubit(sl<AuthRepository>())..load(),
+        child: const EditProfilePage(),
+      ),
     ),
     StatefulShellRoute(
       builder: (_, _, shell) => AppShell(navigationShell: shell),

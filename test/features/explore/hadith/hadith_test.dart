@@ -13,6 +13,7 @@ import 'package:quran_audiobook/features/explore/data/datasources/islamic_conten
 import 'package:quran_audiobook/features/explore/data/models/hadith_model.dart';
 import 'package:quran_audiobook/features/explore/data/repositories/hadith_repository_impl.dart';
 import 'package:quran_audiobook/features/explore/domain/entities/hadith_entity.dart';
+import 'package:quran_audiobook/features/explore/domain/usecases/get_hadith_by_number.dart';
 import 'package:quran_audiobook/features/explore/domain/usecases/get_hadith_collection_page.dart';
 import 'package:quran_audiobook/features/explore/domain/usecases/get_hadith_collections.dart';
 import 'package:quran_audiobook/features/explore/domain/usecases/get_random_hadith.dart';
@@ -28,6 +29,8 @@ class _MockRandom extends Mock implements GetRandomHadith {}
 class _MockSearch extends Mock implements SearchHadith {}
 
 class _MockPage extends Mock implements GetHadithCollectionPage {}
+
+class _MockByNumber extends Mock implements GetHadithByNumber {}
 
 class _MockRemote extends Mock implements IslamicContentRemoteDataSource {}
 
@@ -47,6 +50,7 @@ void main() {
     registerFallbackValue(const NoParams());
     registerFallbackValue(const SearchHadithParams(''));
     registerFallbackValue(const HadithCollectionPageParams('x', 1));
+    registerFallbackValue(const HadithNumberParams('x', '1'));
   });
 
   group('HadithModel', () {
@@ -90,19 +94,25 @@ void main() {
     late _MockRandom random;
     late _MockSearch search;
     late _MockPage page;
+    late _MockByNumber byNumber;
+
+    const more = HadithPageData(items: [_h], total: 2, hasNext: true);
+    const last = HadithPageData(items: [_h], total: 2);
 
     setUp(() {
       collections = _MockCollections();
       random = _MockRandom();
       search = _MockSearch();
       page = _MockPage();
+      byNumber = _MockByNumber();
+      when(() => byNumber(any())).thenAnswer((_) async => const Right(_h));
       when(() => collections(any())).thenAnswer(
         (_) async =>
             const Right([HadithCollection(key: 'bukhari', name: 'Bukhari')]),
       );
       when(() => random(any())).thenAnswer((_) async => const Right(_h));
-      when(() => search(any())).thenAnswer((_) async => const Right([_h]));
-      when(() => page(any())).thenAnswer((_) async => const Right([_h]));
+      when(() => search(any())).thenAnswer((_) async => const Right(last));
+      when(() => page(any())).thenAnswer((_) async => const Right(more));
     });
 
     HadithCubit build() => HadithCubit(
@@ -110,6 +120,7 @@ void main() {
       getRandom: random,
       search: search,
       getCollectionPage: page,
+      getByNumber: byNumber,
     );
 
     blocTest<HadithCubit, HadithState>(
@@ -130,7 +141,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 5));
         c.selectCollection('bukhari');
         await Future<void>.delayed(const Duration(milliseconds: 5));
-        c.nextPage();
+        await c.loadMore();
       },
       wait: const Duration(milliseconds: 20),
       verify: (c) {
@@ -139,6 +150,47 @@ void main() {
         verify(() => page(const HadithCollectionPageParams('bukhari', 2)))
             .called(1);
         expect(c.state.page, 2);
+        expect(c.state.items.length, 2);
+      },
+    );
+
+    blocTest<HadithCubit, HadithState>(
+      'keeps items when loading more fails, and retries the same page',
+      build: build,
+      act: (c) async {
+        c.selectCollection('bukhari');
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        when(() => page(any()))
+            .thenAnswer((_) async => const Left(ServerFailure('boom')));
+        await c.loadMore();
+        expect(c.state.loadMoreFailed, isTrue);
+        expect(c.state.items.length, 1);
+        when(() => page(any())).thenAnswer((_) async => const Right(last));
+        await c.loadMore();
+        await c.loadMore(); // no next page: ignored
+      },
+      verify: (c) {
+        verify(() => page(const HadithCollectionPageParams('bukhari', 2)))
+            .called(2);
+        expect(c.state.items.length, 2);
+        expect(c.state.hasNext, isFalse);
+      },
+    );
+
+    blocTest<HadithCubit, HadithState>(
+      'a number inside a collection fetches that hadith; '
+      'short text is not searched',
+      build: build,
+      act: (c) async {
+        c.submitQuery('a');
+        c.selectCollection('bukhari');
+        c.submitQuery('402.2');
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      },
+      verify: (c) {
+        verify(() => byNumber(const HadithNumberParams('bukhari', '402.2')))
+            .called(1);
+        verifyNever(() => search(any()));
       },
     );
 
@@ -161,7 +213,8 @@ void main() {
     blocTest<HadithCubit, HadithState>(
       'empty result gives empty status; failure gives error status',
       build: () {
-        when(() => search(any())).thenAnswer((_) async => const Right([]));
+        when(() => search(any()))
+            .thenAnswer((_) async => const Right(HadithPageData(items: [])));
         return build();
       },
       act: (c) async {
@@ -213,7 +266,6 @@ void main() {
           );
           await tester.pump();
           expect(tester.takeException(), isNull);
-          expect(find.text('Previous'), findsNothing); // below the fold ok
         },
       );
     }

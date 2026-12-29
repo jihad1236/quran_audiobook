@@ -1,17 +1,23 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:quran_audiobook/app/di/injection_container.dart';
 import 'package:quran_audiobook/features/audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
 import 'package:quran_audiobook/features/audio_player/presentation/pages/audio_player_page.dart';
 import 'package:quran_audiobook/features/bookmarks/presentation/bloc/bookmarks/bookmarks_bloc.dart';
 import 'package:quran_audiobook/features/quran/domain/entities/ayat_entity.dart';
 import 'package:quran_audiobook/features/quran/domain/entities/surah_entity.dart';
+import 'package:quran_audiobook/features/quran/domain/usecases/ayah_ref_params.dart';
+import 'package:quran_audiobook/features/quran/domain/usecases/get_words.dart';
 
 class MockPlayerBloc extends MockBloc<AudioPlayerEvent, AudioPlayerState>
     implements AudioPlayerBloc {}
+
+class MockGetWords extends Mock implements GetWords {}
 
 class MockBookmarksBloc extends MockBloc<BookmarksEvent, BookmarksState>
     implements BookmarksBloc {}
@@ -36,7 +42,13 @@ const _ayat = AyatEntity(
 );
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    registerFallbackValue(const AyahRefParams(1, 1));
+    final words = MockGetWords();
+    when(() => words(any())).thenAnswer((_) async => const Right([]));
+    sl.registerSingleton<GetWords>(words);
+  });
 
   for (final size in const [Size(390, 844), Size(820, 1180), Size(1440, 900)]) {
     for (final playing in [false, true]) {

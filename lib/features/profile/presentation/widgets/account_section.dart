@@ -5,28 +5,27 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
-import 'delete_account_dialog.dart';
 import 'profile_decoration.dart';
 
-/// Password and log-out for accounts, sign-in for guests.
+/// Password, log-out and account deletion for accounts, sign-in for guests,
+/// and the privacy policy.
 class AccountSection extends StatelessWidget {
   const AccountSection({super.key});
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthCubit?>();
-    if (auth == null || !auth.isAvailable) return const SizedBox.shrink();
-    final user = auth.state;
+    final canSignIn = auth?.isAvailable ?? false;
+    final user = auth?.state;
     final error = Theme.of(context).colorScheme.error;
     return Container(
-      margin: const EdgeInsets.only(top: 22),
       decoration: profileCardDecoration(context, 24),
       clipBehavior: Clip.antiAlias,
       child: Material(
         type: MaterialType.transparency,
         child: Column(
           children: [
-            if (user == null)
+            if (canSignIn && user == null)
               ListTile(
                 leading: const Icon(Icons.login_rounded),
                 title: Text(
@@ -36,8 +35,8 @@ class AccountSection extends StatelessWidget {
                 subtitle: const Text('Save your progress to your account'),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => context.go(RouteNames.login),
-              )
-            else ...[
+              ),
+            if (canSignIn && user != null) ...[
               if (user.hasPassword)
                 ListTile(
                   leading: const Icon(Icons.lock_reset_rounded),
@@ -57,25 +56,7 @@ class AccountSection extends StatelessWidget {
                 ),
                 onTap: () => confirmSignOut(context),
               ),
-              ListTile(
-                leading: Icon(Icons.delete_forever_rounded, color: error),
-                title: Text(
-                  'Delete account',
-                  style: AppTextStyles.headingSmall(context)
-                      .copyWith(color: error),
-                ),
-                onTap: () => showDeleteAccountDialog(context),
-              ),
             ],
-            ListTile(
-              leading: const Icon(Icons.privacy_tip_outlined),
-              title: Text(
-                'Privacy Policy',
-                style: AppTextStyles.headingSmall(context),
-              ),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => context.push(RouteNames.privacy),
-            ),
           ],
         ),
       ),

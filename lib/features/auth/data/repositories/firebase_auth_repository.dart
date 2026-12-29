@@ -117,6 +117,45 @@ class FirebaseAuthRepository implements AuthRepository {
   });
 
   @override
+  Future<String> loadProfileName() async {
+    final user = _auth.currentUser;
+    if (user == null) throw const AuthException('Please sign in again.');
+    try {
+      final snapshot = await _db
+          .collection('users')
+          .doc(user.uid)
+          .get()
+          .timeout(const Duration(seconds: 10));
+      final name = snapshot.data()?['username'];
+      if (name is String && name.isNotEmpty) return name;
+    } catch (e) {
+      logDebug('User profile not loaded: $e');
+    }
+    return user.displayName ?? '';
+  }
+
+  @override
+  Future<void> updateProfile({required String name}) => _guard(() async {
+    final user = _auth.currentUser;
+    if (user == null) throw const AuthException('Please sign in again.');
+    const timeout = Duration(seconds: 20);
+    final username = name.trim();
+    await _db
+        .collection('users')
+        .doc(user.uid)
+        .set({
+          'uid': user.uid,
+          'username': username,
+          'email': user.email,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true))
+        .timeout(timeout);
+    // The account's display name is what the app's screens show.
+    await user.updateDisplayName(username).timeout(timeout);
+    await user.reload().timeout(timeout);
+  });
+
+  @override
   Future<void> signOut() async {
     try {
       await (_googleInit ??= GoogleSignIn.instance.initialize());

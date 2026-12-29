@@ -26,5 +26,8 @@ String? authRedirect(
       path == RouteNames.login || path.startsWith('${RouteNames.login}/');
   if (!isAvailable) return isAuthPage ? RouteNames.home : null;
   if (isSignedIn) return isAuthPage ? RouteNames.home : null;
-  return path == RouteNames.resetPassword ? RouteNames.login : null;
+  // Guests have no account to change.
+  return path == RouteNames.resetPassword || path == RouteNames.editProfile
+      ? RouteNames.login
+      : null;
 }

@@ -4,16 +4,19 @@ import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.GeomagneticField
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+// AudioServiceActivity shares its engine with the playback service.
+class MainActivity : AudioServiceActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        configureCompass(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "quran_audiobook/azan")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -34,6 +37,24 @@ class MainActivity : FlutterActivity() {
                         requestAzanPermissions()
                         result.success(null)
                     }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun configureCompass(flutterEngine: FlutterEngine) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "quran_audiobook/compass")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    // Degrees to add to a magnetic heading to get a true one.
+                    "declination" -> result.success(
+                        GeomagneticField(
+                            call.argument<Double>("lat")!!.toFloat(),
+                            call.argument<Double>("lng")!!.toFloat(),
+                            0f,
+                            System.currentTimeMillis(),
+                        ).declination.toDouble(),
+                    )
                     else -> result.notImplemented()
                 }
             }

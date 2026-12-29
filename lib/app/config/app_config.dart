@@ -9,6 +9,12 @@ abstract final class AppConfig {
     defaultValue: 'https://ummahapi.com/api',
   );
 
+  /// Hadith server (see API.md). Public, no key.
+  static const String hadithBaseUrl = String.fromEnvironment(
+    'HADITH_BASE_URL',
+    defaultValue: 'https://quran-audiobook-server.vercel.app',
+  );
+
   static const String apiKey = String.fromEnvironment(
     'UMMAH_API_KEY',
     defaultValue: 'umh_15c0e60dc97585c00af4502c974e9419b5805ebb',

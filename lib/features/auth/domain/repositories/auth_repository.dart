@@ -40,6 +40,12 @@ abstract interface class AuthRepository {
     required String newPassword,
   });
 
+  /// The signed-in user's name as saved in their cloud profile.
+  Future<String> loadProfileName();
+
+  /// Saves the new name to the cloud profile and the account.
+  Future<void> updateProfile({required String name});
+
   Future<void> signOut();
 
   /// Confirms it is really the owner, which deleting an account requires.

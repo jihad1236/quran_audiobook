@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -11,6 +9,7 @@ import '../../domain/entities/prayer_dashboard.dart';
 import '../bloc/prayer/prayer_cubit.dart';
 import '../bloc/prayer/prayer_state.dart';
 import '../widgets/explore_status_views.dart';
+import '../widgets/qibla_compass.dart';
 import 'explore_common.dart';
 
 /// Qibla direction for where the device is. Needs a [PrayerCubit] above it.
@@ -20,7 +19,13 @@ class QiblaPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _DashboardPage(
     title: 'Qibla direction',
-    builder: (d) => [_QiblaCompass(qibla: d.qibla)],
+    builder: (d) {
+      // Rebuilt by the page's BlocBuilder, so reading is enough here.
+      final location = context.read<PrayerCubit>().state.query.location;
+      return [
+        QiblaCompass(qibla: d.qibla, lat: location.lat, lng: location.lng),
+      ];
+    },
   );
 }
 
@@ -104,69 +109,6 @@ class _DashboardPageState extends State<_DashboardPage> {
           },
         ),
       ),
-    );
-  }
-}
-
-class _QiblaCompass extends StatelessWidget {
-  const _QiblaCompass({required this.qibla});
-  final QiblaInfo qibla;
-
-  @override
-  Widget build(BuildContext context) {
-    const north = TextStyle(
-      color: AppColors.softGold,
-      fontWeight: FontWeight.w800,
-      fontSize: 18,
-    );
-    return Column(
-      children: [
-        HeroCard(
-          child: Column(
-            children: [
-              const Text('N', style: north),
-              const SizedBox(height: 8),
-              Container(
-                width: 220,
-                height: 220,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.black.withValues(alpha: 0.3),
-                  border: Border.all(color: AppColors.softGold, width: 3),
-                ),
-                child: Transform.rotate(
-                  angle: qibla.direction.toDouble() * math.pi / 180,
-                  child: const Icon(
-                    Icons.navigation_rounded,
-                    size: 140,
-                    color: AppColors.softGold,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                '${qibla.direction}° ${qibla.compassBearing}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              Text(
-                '${qibla.distanceKm} km to the Kaaba',
-                style: const TextStyle(color: Colors.white),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          'This dial does not turn with your phone. Find north with a compass, '
-          'point the top of your phone there, then face along the arrow.',
-          textAlign: TextAlign.center,
-          style: AppTextStyles.caption(context),
-        ),
-      ],
     );
   }
 }

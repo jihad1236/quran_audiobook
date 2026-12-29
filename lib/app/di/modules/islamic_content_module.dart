@@ -11,6 +11,7 @@ import '../../../features/explore/domain/usecases/get_asma_names.dart';
 import '../../../features/explore/domain/usecases/get_daily_asma_names.dart';
 import '../../../features/explore/domain/usecases/get_dua_categories.dart';
 import '../../../features/explore/domain/usecases/get_dua_category_duas.dart';
+import '../../../features/explore/domain/usecases/get_hadith_by_number.dart';
 import '../../../features/explore/domain/usecases/get_hadith_collection_page.dart';
 import '../../../features/explore/domain/usecases/get_hadith_collections.dart';
 import '../../../features/explore/domain/usecases/get_random_dua.dart';
@@ -38,6 +39,7 @@ void registerIslamicContentModule(GetIt sl) {
     ..registerLazySingleton(() => GetRandomHadith(sl()))
     ..registerLazySingleton(() => SearchHadith(sl()))
     ..registerLazySingleton(() => GetHadithCollectionPage(sl()))
+    ..registerLazySingleton(() => GetHadithByNumber(sl()))
     ..registerLazySingleton(() => GetDuaCategories(sl()))
     ..registerLazySingleton(() => GetRandomDua(sl()))
     ..registerLazySingleton(() => SearchDuas(sl()))
@@ -52,6 +54,7 @@ void registerIslamicContentModule(GetIt sl) {
         getRandom: sl(),
         search: sl(),
         getCollectionPage: sl(),
+        getByNumber: sl(),
       ),
     )
     ..registerFactory(

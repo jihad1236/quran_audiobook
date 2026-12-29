@@ -1,5 +1,7 @@
+import '../../app/config/app_config.dart';
+
 /// UmmahAPI endpoint paths (https://ummahapi.com/api/docs). The base URL lives
-/// in `AppConfig`.
+/// in `AppConfig`. Hadith endpoints are absolute URLs on our own server.
 class ApiEndpoints {
   ApiEndpoints._();
 
@@ -21,11 +23,14 @@ class ApiEndpoints {
   static String tafsirAyah(String key, int s, int a) =>
       '/tafsir/$key/surah/$s/ayah/$a';
 
-  // Hadith
-  static const String hadithCollections = '/hadith/collections';
-  static const String hadithRandom = '/hadith/random';
-  static const String hadithSearch = '/hadith/search';
-  static String hadithCollection(String key) => '/hadith/$key';
+  // Hadith (own server, see API.md)
+  static const String _hadith = '${AppConfig.hadithBaseUrl}/api/hadith';
+  static const String hadithCollections = '$_hadith/collections';
+  static const String hadithRandom = '$_hadith/random';
+  static const String hadithSearch = '$_hadith/search';
+  static String hadithCollection(String key) => '$_hadith/$key';
+  static String hadithByNumber(String key, String number) =>
+      '$_hadith/$key/$number';
 
   // Duas & names
   static const String duaCategories = '/duas/categories';

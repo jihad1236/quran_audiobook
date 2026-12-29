@@ -13,6 +13,8 @@ class AppBackgrounds {
   static const String quranMosquePortraitPath = '$_dir/splash_background.png';
 
   static const String playerMandalaPath = '$_dir/card_background.jpg';
+  /// Cover of the recitation notification and lock screen.
+  static const String mediaArtworkPath = '$_dir/media_artwork.png';
   static const String onboardingPath = '$_dir/onboarding.png';
   static const String appLogoPath = 'assets/logo/app_logo.png';
 

@@ -12,6 +12,7 @@ import '../../../../core/shared/widgets/app_shimmer.dart';
 import '../../../../core/shared/widgets/empty_state_widget.dart';
 import '../../../../core/shared/widgets/responsive_center.dart';
 import '../../../audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
+import '../../../audio_player/presentation/widgets/mini_player_host.dart';
 import '../../../quran/domain/entities/ayat_entity.dart';
 import '../../../quran/presentation/bloc/surah_lookup.dart';
 import '../bloc/search/search_bloc.dart';
@@ -37,6 +38,7 @@ class SearchPage extends StatelessWidget {
               children: [
                 const _SearchHeader(),
                 const Expanded(child: _SearchResults()),
+                const MiniPlayerHost(),
               ],
             ),
           ),
