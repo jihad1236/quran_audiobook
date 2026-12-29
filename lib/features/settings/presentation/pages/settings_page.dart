@@ -199,11 +199,11 @@ class _AboutSection extends StatelessWidget {
       children: [
         _Row(
           'About Quran Audiobook',
-          value: 'v1.0.0',
+          value: 'v1.0.1',
           onTap: () => showAboutDialog(
             context: context,
             applicationName: 'Quran Audiobook',
-            applicationVersion: '1.0.0',
+            applicationVersion: '1.0.1',
           ),
         ),
         _Row(
