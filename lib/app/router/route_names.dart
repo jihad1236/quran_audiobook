@@ -8,6 +8,7 @@ abstract final class RouteNames {
   static const signup = '/login/signup';
   static const forgotPassword = '/login/forgot-password';
   static const resetPassword = '/reset-password';
+  static const editProfile = '/edit-profile';
 
   // Bottom-navigation tabs (StatefulShellRoute branches, in order).
   static const home = '/home';

@@ -30,6 +30,11 @@ class TogglePlayPauseEvent extends AudioPlayerEvent {
   const TogglePlayPauseEvent();
 }
 
+/// Stops listening and hides the mini player.
+class DismissPlayerEvent extends AudioPlayerEvent {
+  const DismissPlayerEvent();
+}
+
 class NextAyatEvent extends AudioPlayerEvent {
   const NextAyatEvent();
 }
@@ -87,10 +92,13 @@ class ToggleFavoriteReciterEvent extends AudioPlayerEvent {
 }
 
 class SetSleepTimerEvent extends AudioPlayerEvent {
-  const SetSleepTimerEvent(this.minutes);
+  const SetSleepTimerEvent(this.minutes, {this.atSurahEnd = false});
   final int? minutes;
+
+  /// Stop after the Surah's last Ayat instead of after [minutes].
+  final bool atSurahEnd;
   @override
-  List<Object?> get props => [minutes];
+  List<Object?> get props => [minutes, atSurahEnd];
 }
 
 class _PositionEvent extends AudioPlayerEvent {

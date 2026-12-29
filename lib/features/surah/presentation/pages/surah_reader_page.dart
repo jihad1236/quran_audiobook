@@ -8,6 +8,7 @@ import '../../../../core/shared/widgets/quran_ayat_card.dart';
 import '../../../../core/shared/widgets/app_shimmer.dart';
 import '../../../../core/shared/widgets/responsive_center.dart';
 import '../../../audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
+import '../../../audio_player/presentation/widgets/mini_player_host.dart';
 import '../../../bookmarks/presentation/bloc/bookmarks/bookmarks_bloc.dart';
 import '../../../goals/presentation/bloc/goals_cubit.dart';
 import '../../../quran/domain/entities/ayat_entity.dart';
@@ -119,6 +120,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                     ),
                   ),
                 ),
+                const MiniPlayerHost(safeBottom: true),
               ],
             ),
           ),

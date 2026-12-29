@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/shared/widgets/responsive_center.dart';
+import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../widgets/account_section.dart';
 import '../widgets/daily_goal_card.dart';
 import '../widgets/profile_header.dart';
@@ -35,25 +37,42 @@ class _ProfileBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: const [
+    return const CustomScrollView(
+      slivers: [
         ProfileHeader(),
-        Padding(
-          padding: EdgeInsets.fromLTRB(20, 24, 20, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ProfileStatsRow(),
-              SizedBox(height: 22),
-              DailyGoalCard(),
-              SizedBox(height: 22),
-              ProfileMenu(),
-              AccountSection(),
-            ],
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(20, 4, 20, 24),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _EditProfile(),
+                ProfileStatsRow(),
+                SizedBox(height: 22),
+                DailyGoalCard(),
+                SizedBox(height: 22),
+                ProfileMenu(),
+                SizedBox(height: 22),
+                AccountSection(),
+              ],
+            ),
           ),
         ),
       ],
     );
   }
+}
+
+/// Guests have no profile to edit.
+class _EditProfile extends StatelessWidget {
+  const _EditProfile();
+
+  @override
+  Widget build(BuildContext context) =>
+      context.watch<AuthCubit?>()?.state == null
+      ? const SizedBox(height: 8)
+      : const Padding(
+          padding: EdgeInsets.only(bottom: 24),
+          child: Center(child: EditProfileButton()),
+        );
 }

@@ -6,6 +6,7 @@ class AudioPlayerState extends Equatable {
     this.ayats = const [],
     this.currentAyatIndex = 0,
     this.isPlaying = false,
+    this.isActive = false,
     this.isLoading = false,
     this.error,
     this.positionSeconds = 0,
@@ -25,6 +26,10 @@ class AudioPlayerState extends Equatable {
   final List<AyatEntity> ayats;
   final int currentAyatIndex;
   final bool isPlaying;
+
+  /// The user is listening (playing or paused), as opposed to a track that was
+  /// only restored, finished or dismissed.
+  final bool isActive;
   final bool isLoading;
   final String? error;
   final int positionSeconds;
@@ -51,6 +56,10 @@ class AudioPlayerState extends Equatable {
     return d <= 0 ? 1 : d;
   }
 
+  /// Whether playback carries on to the next Ayat by itself.
+  bool get autoPlay =>
+      mode == PlaybackMode.sequentialAyat || mode == PlaybackMode.fullSurah;
+
   double get progress =>
       (positionSeconds / currentAyatDuration).clamp(0.0, 1.0);
 
@@ -59,6 +68,7 @@ class AudioPlayerState extends Equatable {
     List<AyatEntity>? ayats,
     int? currentAyatIndex,
     bool? isPlaying,
+    bool? isActive,
     bool? isLoading,
     String? error,
     bool clearError = false,
@@ -80,6 +90,7 @@ class AudioPlayerState extends Equatable {
     ayats: ayats ?? this.ayats,
     currentAyatIndex: currentAyatIndex ?? this.currentAyatIndex,
     isPlaying: isPlaying ?? this.isPlaying,
+    isActive: isActive ?? this.isActive,
     isLoading: isLoading ?? this.isLoading,
     error: clearError ? null : (error ?? this.error),
     positionSeconds: positionSeconds ?? this.positionSeconds,
@@ -105,6 +116,7 @@ class AudioPlayerState extends Equatable {
     ayats,
     currentAyatIndex,
     isPlaying,
+    isActive,
     isLoading,
     error,
     positionSeconds,

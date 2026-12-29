@@ -142,7 +142,9 @@ class _PlayerBody extends StatelessWidget {
                 const PlayerProgressBar(),
                 const SizedBox(height: 10),
                 const _Controls(),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
+                const _AutoPlayButton(),
+                const SizedBox(height: 16),
                 const _ActionTiles(),
                 const SizedBox(height: 16),
               ],
@@ -350,6 +352,37 @@ class _PlayPauseButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// On: each Ayat is followed by the next one, through the whole Quran.
+/// Off: playback stops after the current Ayat.
+class _AutoPlayButton extends StatelessWidget {
+  const _AutoPlayButton();
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocSelector<AudioPlayerBloc, AudioPlayerState, bool>(
+        selector: (s) => s.autoPlay,
+        builder: (context, on) => SizedBox(
+          height: 40,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _ModePill(
+                label: on ? 'Auto play: On' : 'Auto play: Off',
+                selected: on,
+                onTap: () => context.read<AudioPlayerBloc>().add(
+                  ChangePlaybackModeEvent(
+                    on
+                        ? PlaybackMode.individualAyat
+                        : PlaybackMode.sequentialAyat,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
 class _ActionTiles extends StatelessWidget {
@@ -611,24 +644,21 @@ class _ModePill extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(right: 8),
-    child: Material(
-      color: selected ? AppColors.softGold : _glassFill,
-      shape: selected ? const StadiumBorder() : _unselectedShape,
-      child: InkWell(
-        borderRadius: _radius,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                color: selected ? const Color(0xFF041C14) : Colors.white,
-              ),
+  Widget build(BuildContext context) => Material(
+    color: selected ? AppColors.softGold : _glassFill,
+    shape: selected ? const StadiumBorder() : _unselectedShape,
+    child: InkWell(
+      borderRadius: _radius,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              color: selected ? const Color(0xFF041C14) : Colors.white,
             ),
           ),
         ),

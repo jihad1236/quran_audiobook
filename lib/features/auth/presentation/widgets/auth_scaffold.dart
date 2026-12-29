@@ -23,6 +23,9 @@ class AuthScaffold extends StatelessWidget {
   final Widget? footer;
   final VoidCallback? onBack;
 
+  /// Strength of the artwork behind every auth page: raise for a stronger one, lower for a fainter one.
+  static const double _backgroundOpacity = 0.14;
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -31,52 +34,70 @@ class AuthScaffold extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: isDark ? AppGradients.night : AppGradients.scaffold,
         ),
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Column(
-            children: [
-              _Banner(title: title, subtitle: subtitle, onBack: onBack),
-              Transform.translate(
-                offset: const Offset(0, -32),
-                child: ResponsiveCenter(
-                  maxWidth: 440,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      children: [
-                        FadeSlideIn(
-                          order: 3,
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(22),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
-                              borderRadius: BorderRadius.circular(28),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.primaryDark.withValues(
-                                    alpha: 0.12,
-                                  ),
-                                  blurRadius: 30,
-                                  offset: const Offset(0, 12),
-                                ),
-                              ],
-                            ),
-                            child: child,
-                          ),
-                        ),
-                        if (footer != null) ...[
-                          const SizedBox(height: 18),
-                          FadeSlideIn(order: 4, child: footer!),
-                        ],
-                      ],
-                    ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ExcludeSemantics(
+              // Slightly enlarged to crop the artwork's rounded corners.
+              child: ClipRect(
+                child: Transform.scale(
+                  scale: 1.08,
+                  child: Image(
+                    image: AppBackgrounds.quranMosquePortrait,
+                    fit: BoxFit.cover,
+                    opacity: const AlwaysStoppedAnimation(_backgroundOpacity),
                   ),
                 ),
               ),
-              SizedBox(height: MediaQuery.paddingOf(context).bottom),
-            ],
-          ),
+            ),
+            SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Column(
+                children: [
+                  _Banner(title: title, subtitle: subtitle, onBack: onBack),
+                  Transform.translate(
+                    offset: const Offset(0, -32),
+                    child: ResponsiveCenter(
+                      maxWidth: 440,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          children: [
+                            FadeSlideIn(
+                              order: 3,
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(22),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).colorScheme.surface,
+                                  borderRadius: BorderRadius.circular(28),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.primaryDark.withValues(
+                                        alpha: 0.12,
+                                      ),
+                                      blurRadius: 30,
+                                      offset: const Offset(0, 12),
+                                    ),
+                                  ],
+                                ),
+                                child: child,
+                              ),
+                            ),
+                            if (footer != null) ...[
+                              const SizedBox(height: 18),
+                              FadeSlideIn(order: 4, child: footer!),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: MediaQuery.paddingOf(context).bottom),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

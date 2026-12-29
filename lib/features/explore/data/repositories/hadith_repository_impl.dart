@@ -27,14 +27,23 @@ class HadithRepositoryImpl implements HadithRepository {
       _guard(_remote.fetchRandomHadith);
 
   @override
-  Future<Either<Failure, List<Hadith>>> search(
+  Future<Either<Failure, HadithPageData>> search(
     String query, {
     String? collection,
-  }) => _guard(() => _remote.searchHadith(query, collection: collection));
+    int page = 1,
+  }) => _guard(
+    () => _remote.searchHadith(query, collection: collection, page: page),
+  );
 
   @override
-  Future<Either<Failure, List<Hadith>>> getCollectionPage(
+  Future<Either<Failure, HadithPageData>> getCollectionPage(
     String collection,
     int page,
   ) => _guard(() => _remote.fetchHadithCollectionPage(collection, page));
+
+  @override
+  Future<Either<Failure, Hadith>> getByNumber(
+    String collection,
+    String number,
+  ) => _guard(() => _remote.fetchHadithByNumber(collection, number));
 }

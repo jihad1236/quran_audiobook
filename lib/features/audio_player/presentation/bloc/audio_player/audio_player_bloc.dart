@@ -9,6 +9,7 @@ import '../../../../quran/domain/entities/ayat_entity.dart';
 import '../../../../quran/domain/entities/reciter_entity.dart';
 import '../../../../quran/domain/entities/surah_entity.dart';
 import '../../../../quran/domain/usecases/get_surah_ayats.dart';
+import '../../../../quran/domain/usecases/get_surahs.dart';
 import '../../../domain/engine/audio_playback_engine.dart';
 import '../../../domain/entities/playback_mode.dart';
 import '../../../domain/entities/player_preferences.dart';
@@ -27,6 +28,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
   AudioPlayerBloc({
     required this._engine,
     required this._loadInitialPlayback,
+    required this._getSurahs,
     required this._getSurahAyats,
     required this._resolveSource,
     required this._savePreferences,
@@ -36,6 +38,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     on<PlayAyatEvent>(_onPlayAyat);
     on<TogglePlayPauseEvent>(_onTogglePlayPause);
     on<NextAyatEvent>(_onNext);
+    on<DismissPlayerEvent>(_onDismiss);
     on<PreviousAyatEvent>(_onPrevious);
     on<SeekAudioEvent>(_onSeek);
     on<ChangeSpeedEvent>(_onChangeSpeed);
@@ -73,6 +76,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
 
   final AudioPlaybackEngine _engine;
   final LoadInitialPlayback _loadInitialPlayback;
+  final GetSurahs _getSurahs;
   final GetSurahAyats _getSurahAyats;
   final ResolvePlaybackSource _resolveSource;
   final SavePlayerPreferences _savePreferences;
@@ -80,6 +84,9 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
   Timer? _sleepTimer;
   int? _sleepTimerEndEpochMs;
   int _lastTickSecond = -1;
+
+  /// Sleep timer set to "End of current Surah".
+  bool _sleepAtSurahEnd = false;
   int _pendingRestorePosition = 0;
 
   /// True when the engine holds the current Ayat and can simply resume.
@@ -176,6 +183,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     emit(
       state.copyWith(
         isPlaying: true,
+        isActive: true,
         isLoading: true,
         positionSeconds: 0,
         clearDuration: true,
@@ -218,7 +226,14 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
 
   void _fail(Emitter<AudioPlayerState> emit, String message) {
     _loaded = false;
-    emit(state.copyWith(isPlaying: false, isLoading: false, error: message));
+    emit(
+      state.copyWith(
+        isPlaying: false,
+        isActive: false,
+        isLoading: false,
+        error: message,
+      ),
+    );
   }
 
   Future<void> _pause(Emitter<AudioPlayerState> emit) async {
@@ -233,8 +248,26 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     _loaded = false;
     await _safe(_engine.stop);
     emit(
-      state.copyWith(isPlaying: false, isLoading: false, positionSeconds: 0),
+      state.copyWith(
+        isPlaying: false,
+        isActive: false,
+        isLoading: false,
+        positionSeconds: 0,
+      ),
     );
+  }
+
+  Future<void> _onDismiss(
+    DismissPlayerEvent event,
+    Emitter<AudioPlayerState> emit,
+  ) async {
+    _token++;
+    _loaded = false;
+    // Playing it again from the player page resumes from here.
+    _pendingRestorePosition = state.positionSeconds;
+    emit(state.copyWith(isPlaying: false, isActive: false, isLoading: false));
+    await _safe(_engine.stop);
+    _persist();
   }
 
   Future<void> _onPlaySurah(
@@ -312,8 +345,10 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     }
   }
 
+  static const _lastSurahId = 114;
+
+  /// Moves to another Ayat of this Surah and plays it.
   Future<void> _goTo(int index, Emitter<AudioPlayerState> emit) async {
-    final wasPlaying = state.isPlaying;
     _loaded = false;
     _pendingRestorePosition = 0;
     emit(
@@ -324,45 +359,85 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
         memCurrentRepeat: 1,
       ),
     );
-    if (wasPlaying) {
-      await _playCurrent(emit);
-    } else {
-      _token++;
-      await _safe(_engine.stop);
-      _persist();
-    }
+    await _playCurrent(emit);
   }
 
-  Future<void> _onNext(
-    NextAyatEvent event,
-    Emitter<AudioPlayerState> emit,
-  ) async {
-    if (state.ayats.isEmpty) return;
+  /// Plays the first (or [fromEnd], the last) Ayat of another Surah.
+  Future<void> _goToSurah(
+    int surahId,
+    Emitter<AudioPlayerState> emit, {
+    bool fromEnd = false,
+  }) async {
+    final token = ++_token;
+    _loaded = false;
+    _pendingRestorePosition = 0;
+    // isPlaying stays true so that a tap on pause cancels the move.
+    emit(state.copyWith(isPlaying: true, isLoading: true, clearError: true));
+    await _safe(_engine.stop);
+    final surahs = (await _getSurahs(const NoParams()))
+        .getOrElse(() => const <SurahEntity>[]);
+    if (token != _token) return;
+    final surah = surahs.where((s) => s.id == surahId).firstOrNull;
+    if (surah == null) {
+      _fail(emit, _genericPlayError);
+      return;
+    }
+    final result = await _getSurahAyats(
+      GetSurahAyatsParams(surah.id, reciterId: _reciterId),
+    );
+    if (token != _token) return;
+    final ayats = result.fold((f) {
+      _fail(emit, f.message);
+      return null;
+    }, (ayats) => ayats);
+    if (ayats == null) return;
+    emit(
+      state.copyWith(
+        currentSurah: surah,
+        ayats: ayats,
+        currentAyatIndex: fromEnd ? _maxIndex(ayats) : 0,
+        positionSeconds: 0,
+        clearDuration: true,
+        memCurrentRepeat: 1,
+      ),
+    );
+    await _playCurrent(emit);
+  }
+
+  /// The Ayat after the current one, continuing into the next Surah.
+  Future<void> _forward(Emitter<AudioPlayerState> emit) async {
+    final surah = state.currentSurah;
+    if (surah == null || state.ayats.isEmpty) return;
     final next = state.currentAyatIndex + 1;
     if (next < state.ayats.length) {
       await _goTo(next, emit);
     } else if (state.mode == PlaybackMode.fullSurah) {
       await _goTo(0, emit);
+    } else if (surah.id < _lastSurahId) {
+      await _goToSurah(surah.id + 1, emit);
     } else {
       await _stopAtEnd(emit);
     }
   }
 
+  Future<void> _onNext(NextAyatEvent event, Emitter<AudioPlayerState> emit) =>
+      _forward(emit);
+
   Future<void> _onPrevious(
     PreviousAyatEvent event,
     Emitter<AudioPlayerState> emit,
   ) async {
-    if (state.ayats.isEmpty) return;
-    // Like most players: restart the Ayat first, go back when near the start.
-    if (state.positionSeconds > 3 && _loaded) {
-      await _safe(() => _engine.seek(Duration.zero));
-      emit(state.copyWith(positionSeconds: 0));
-      return;
+    final surah = state.currentSurah;
+    if (surah == null || state.ayats.isEmpty) return;
+    if (state.currentAyatIndex > 0) {
+      await _goTo(state.currentAyatIndex - 1, emit);
+    } else if (state.mode == PlaybackMode.fullSurah) {
+      await _goTo(_maxIndex(state.ayats), emit);
+    } else if (surah.id > 1) {
+      await _goToSurah(surah.id - 1, emit, fromEnd: true);
+    } else {
+      await _goTo(0, emit);
     }
-    await _goTo(
-      (state.currentAyatIndex - 1).clamp(0, state.ayats.length - 1),
-      emit,
-    );
   }
 
   Future<void> _onSeek(
@@ -464,9 +539,17 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     Emitter<AudioPlayerState> emit,
   ) {
     _sleepTimer?.cancel();
+    _sleepAtSurahEnd = event.atSurahEnd;
     if (event.minutes == null) {
       _sleepTimerEndEpochMs = null;
       emit(state.copyWith(clearSleepTimer: true));
+      _persist();
+      return;
+    }
+    // At the Surah's end the minutes are only an estimate for the label.
+    if (event.atSurahEnd) {
+      _sleepTimerEndEpochMs = null;
+      emit(state.copyWith(sleepTimerMinutes: event.minutes));
       _persist();
       return;
     }
@@ -522,15 +605,12 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
         }
       case PlaybackMode.sequentialAyat:
       case PlaybackMode.fullSurah:
-        final next = state.currentAyatIndex + 1;
-        if (next < state.ayats.length) {
-          emit(state.copyWith(currentAyatIndex: next, memCurrentRepeat: 1));
-          await _playCurrent(emit);
-        } else if (state.mode == PlaybackMode.fullSurah) {
-          emit(state.copyWith(currentAyatIndex: 0));
-          await _playCurrent(emit);
-        } else {
+        final isLast = state.currentAyatIndex + 1 >= state.ayats.length;
+        if (isLast && _sleepAtSurahEnd) {
+          add(const SetSleepTimerEvent(null));
           await _stopAtEnd(emit);
+        } else {
+          await _forward(emit);
         }
     }
   }

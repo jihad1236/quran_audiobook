@@ -7,19 +7,24 @@ import '../entities/hadith_entity.dart';
 import '../repositories/hadith_repository.dart';
 
 class SearchHadithParams extends Equatable {
-  const SearchHadithParams(this.query, {this.collection});
+  const SearchHadithParams(this.query, {this.collection, this.page = 1});
   final String query;
   final String? collection;
+  final int page;
 
   @override
-  List<Object?> get props => [query, collection];
+  List<Object?> get props => [query, collection, page];
 }
 
-class SearchHadith implements UseCase<List<Hadith>, SearchHadithParams> {
+class SearchHadith implements UseCase<HadithPageData, SearchHadithParams> {
   const SearchHadith(this._repository);
   final HadithRepository _repository;
 
   @override
-  Future<Either<Failure, List<Hadith>>> call(SearchHadithParams params) =>
-      _repository.search(params.query, collection: params.collection);
+  Future<Either<Failure, HadithPageData>> call(SearchHadithParams params) =>
+      _repository.search(
+        params.query,
+        collection: params.collection,
+        page: params.page,
+      );
 }

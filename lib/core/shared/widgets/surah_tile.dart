@@ -116,13 +116,20 @@ class SurahTile extends StatelessWidget {
                       color: accent,
                     ),
                   ),
-                Text(
-                  arabicName,
-                  textDirection: TextDirection.rtl,
-                  style: AppTextStyles.arabicQuran(
-                    fontSize: 22,
-                    color: accent,
-                  ).copyWith(height: 1.4),
+                // Long names shrink rather than push the buttons off the row.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 96),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      arabicName,
+                      textDirection: TextDirection.rtl,
+                      style: AppTextStyles.arabicQuran(
+                        fontSize: 22,
+                        color: accent,
+                      ).copyWith(height: 1.4),
+                    ),
+                  ),
                 ),
                 if (onPlay != null)
                   IconButton(

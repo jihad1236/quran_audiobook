@@ -17,6 +17,7 @@ class QuranMiniPlayer extends StatelessWidget {
     this.arabicTitle,
     this.progress = 0.0,
     this.onTap,
+    this.onClose,
   });
 
   final String title;
@@ -26,6 +27,7 @@ class QuranMiniPlayer extends StatelessWidget {
   final double progress;
   final VoidCallback onPlayPause;
   final VoidCallback? onTap;
+  final VoidCallback? onClose;
 
   static final _radius = BorderRadius.circular(24);
   static final _shadow = [
@@ -66,7 +68,12 @@ class QuranMiniPlayer extends StatelessWidget {
             borderRadius: _radius,
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+              padding: EdgeInsets.fromLTRB(
+                12,
+                12,
+                onClose == null ? 12 : 4,
+                12,
+              ),
               child: Row(
                 children: [
                   Container(
@@ -147,6 +154,15 @@ class QuranMiniPlayer extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onClose != null)
+                    IconButton(
+                      onPressed: onClose,
+                      tooltip: 'Stop and close',
+                      icon: const Icon(Icons.close_rounded),
+                      color: Colors.white,
+                      iconSize: 22,
+                      visualDensity: VisualDensity.compact,
+                    ),
                 ],
               ),
             ),

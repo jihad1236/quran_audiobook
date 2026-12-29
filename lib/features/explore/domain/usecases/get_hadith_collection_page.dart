@@ -16,12 +16,12 @@ class HadithCollectionPageParams extends Equatable {
 }
 
 class GetHadithCollectionPage
-    implements UseCase<List<Hadith>, HadithCollectionPageParams> {
+    implements UseCase<HadithPageData, HadithCollectionPageParams> {
   const GetHadithCollectionPage(this._repository);
   final HadithRepository _repository;
 
   @override
-  Future<Either<Failure, List<Hadith>>> call(
+  Future<Either<Failure, HadithPageData>> call(
     HadithCollectionPageParams params,
   ) => _repository.getCollectionPage(params.collection, params.page);
 }

@@ -35,7 +35,9 @@ const _sections = <(IconData, String, String)>[
     Icons.cloud_outlined,
     'Third-party services',
     'We use Google Firebase for sign-in and data storage, Google Sign-In, and '
-        'UmmahAPI (ummahapi.com) for Quran, audio and prayer content. These '
+        'UmmahAPI (ummahapi.com) for Quran, audio and prayer content, and our '
+        'own server (hosted on Vercel) for hadith, including your hadith '
+        'searches. These '
         'providers receive technical data such as your IP address when the app '
         'connects to them.',
   ),
@@ -132,7 +134,7 @@ class _Intro extends StatelessWidget {
         SizedBox(height: 4),
         Text(
           'How Quran Audiobook handles your information.\n'
-          'Last updated: 26 December 2026',
+          'Last updated: 29 December 2026',
           style: TextStyle(color: Colors.white70, height: 1.5),
         ),
       ],

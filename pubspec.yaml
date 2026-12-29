@@ -58,8 +58,8 @@ dependencies:
   flutter_timezone: ^5.1.1
   pdf: ^3.14.0
   printing: ^6.0.0
-
-
+  flutter_compass: ^0.8.1
+  audio_service: ^0.18.19
 dev_dependencies:
   flutter_test:
     sdk: flutter

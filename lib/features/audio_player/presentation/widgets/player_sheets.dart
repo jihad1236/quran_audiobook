@@ -90,7 +90,12 @@ void showSleepTimerSheet(BuildContext context) {
           final remaining = s.ayats
               .skip(s.currentAyatIndex)
               .fold<int>(0, (a, e) => a + e.durationSeconds);
-          bloc.add(SetSleepTimerEvent((remaining / 60).ceil().clamp(1, 600)));
+          bloc.add(
+            SetSleepTimerEvent(
+              (remaining / 60).ceil().clamp(1, 600),
+              atSurahEnd: true,
+            ),
+          );
         }),
       ],
     ),

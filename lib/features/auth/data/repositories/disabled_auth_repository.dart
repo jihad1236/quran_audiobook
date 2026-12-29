@@ -42,6 +42,12 @@ class DisabledAuthRepository implements AuthRepository {
   }) => Future.error(_error);
 
   @override
+  Future<String> loadProfileName() => Future.error(_error);
+
+  @override
+  Future<void> updateProfile({required String name}) => Future.error(_error);
+
+  @override
   Future<void> signOut() async {}
 
   @override

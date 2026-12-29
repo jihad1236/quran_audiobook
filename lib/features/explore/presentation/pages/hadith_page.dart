@@ -40,11 +40,12 @@ class _HadithPageState extends State<HadithPage> {
           children: [
             IslamicSearchField(
               controller: _controller,
-              hint: 'Search hadith (e.g. mercy)',
+              hint: 'Search hadith or number (e.g. mercy)',
               onChanged: cubit.queryChanged,
               onSubmitted: cubit.submitQuery,
             ),
             const _CollectionChips(),
+            const _ResultInfo(),
             const Expanded(child: _HadithList()),
           ],
         ),
@@ -86,6 +87,34 @@ class _CollectionChips extends StatelessWidget {
   }
 }
 
+/// Collection details, or the number of search matches.
+class _ResultInfo extends StatelessWidget {
+  const _ResultInfo();
+
+  @override
+  Widget build(BuildContext context) => BlocBuilder<HadithCubit, HadithState>(
+    builder: (context, state) {
+      final c = state.selected;
+      final text = state.query.isNotEmpty
+          ? (state.status == ContentStatus.success
+                ? '${state.total} ${state.total == 1 ? 'result' : 'results'}'
+                : null)
+          : c == null
+          ? null
+          : [
+              ?c.author,
+              ?c.reliability,
+              if (c.totalHadiths != null) '${c.totalHadiths} hadiths',
+            ].join(' • ');
+      if (text == null || text.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+        child: Text(text, style: AppTextStyles.caption(context)),
+      );
+    },
+  );
+}
+
 class _HadithList extends StatelessWidget {
   const _HadithList();
 
@@ -95,7 +124,9 @@ class _HadithList extends StatelessWidget {
       buildWhen: (p, c) =>
           p.status != c.status ||
           p.items != c.items ||
-          p.page != c.page ||
+          p.hasNext != c.hasNext ||
+          p.loadingMore != c.loadingMore ||
+          p.loadMoreFailed != c.loadMoreFailed ||
           p.query != c.query ||
           p.collection != c.collection,
       builder: (context, state) {
@@ -109,7 +140,7 @@ class _HadithList extends StatelessWidget {
             );
           case ContentStatus.empty:
           case ContentStatus.success:
-            final hasFooter = state.showPager || state.showAnother;
+            final hasFooter = state.hasNext || state.showAnother;
             final empty = state.items.isEmpty;
             final count =
                 state.items.length + (empty ? 1 : 0) + (hasFooter ? 1 : 0);
@@ -144,24 +175,25 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<HadithCubit>();
-    if (state.showPager) {
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          TextButton.icon(
-            onPressed: state.page > 1 ? cubit.previousPage : null,
-            icon: const Icon(Icons.chevron_left_rounded),
-            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
-            label: const Text('Previous'),
+    if (state.hasNext) {
+      if (state.loadMoreFailed) {
+        return Center(
+          child: TextButton.icon(
+            onPressed: cubit.loadMore,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text("Couldn't load more. Retry"),
           ),
-          Text('Page ${state.page}'),
-          TextButton.icon(
-            onPressed: cubit.nextPage,
-            icon: const Icon(Icons.chevron_right_rounded),
-            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
-            label: const Text('Next'),
-          ),
-        ],
+        );
+      }
+      // Being built means the end of the list is near.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) cubit.loadMore();
+      });
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
       );
     }
     return Center(
@@ -186,6 +218,7 @@ class _HadithCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final english = h.english;
     final arabic = h.arabic;
+    final bangla = h.bangla;
     final grade = h.grade;
     return ToolCard(
       radius: 26,
@@ -195,30 +228,33 @@ class _HadithCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              if (grade != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: AppGradients.brand,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    grade,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
+              if (grade != null && grade.isNotEmpty && grade != '-')
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: AppGradients.brand,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      grade,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ),
-              const Spacer(),
-              Flexible(
+              const SizedBox(width: 8),
+              Expanded(
                 child: Text(
                   '${h.collectionName} • #${h.number}',
                   overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
                   style: AppTextStyles.caption(context),
                 ),
               ),
@@ -254,8 +290,16 @@ class _HadithCard extends StatelessWidget {
               ),
             ),
           ],
-          if (english != null && english.isNotEmpty)
-            Text(english, style: AppTextStyles.body(context)),
+
+          if (bangla != null && bangla.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(bangla, style: AppTextStyles.bangla(context)),
+            if (h.isMachineTranslated)
+              Text(
+                'Machine translation',
+                style: AppTextStyles.caption(context),
+              ),
+          ],
         ],
       ),
     );

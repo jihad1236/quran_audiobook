@@ -48,3 +48,6 @@ app.*.map.json
 .widget_preview/
 config.bat
 node_modules
+
+# Editor tasks can run code on folder open; keep them out of the repo.
+.vscode/
